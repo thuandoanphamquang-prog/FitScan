@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0052CC">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="BH Thợ ĐMX">
+  <title>BH Thợ ĐMX — Tra Cứu Nhanh</title>
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="">
+  <link id="pwaManifest" rel="manifest" href="">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            navy: '#0F172A',
+            dmxBlue: '#0052CC',
+            dmxRed: '#D92D20'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #F3F5F9;
+      color: #0F172A;
+    }
+    html.dark body {
+      background-color: #0B1120;
+      color: #F1F5F9;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  </style>
+</head>
+<body class="min-h-screen pb-4">
+
+  <!-- SLIM 1-ROW HEADER -->
+  <header class="bg-white dark:bg-slate-900 sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-md md:max-w-2xl mx-auto px-2.5 py-2 flex items-center justify-between gap-1.5">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <div class="w-7 h-7 rounded-full bg-gradient-to-br from-blue-600 to-blue-800 border border-amber-400 text-amber-300 flex items-center justify-center shrink-0">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+        </div>
+        <div class="flex items-center gap-1 min-w-0">
+          <h1 class="text-[12.5px] font-extrabold tracking-tight text-slate-900 dark:text-white truncate">BH THỢ ĐMX</h1>
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0" title="Trạng thái Google Sheet"></span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="btnNavLookup" type="button" class="nav-chip px-2 py-1 rounded-full text-[11px] font-extrabold transition">Tra nhanh</button>
+        <button id="btnNavTables" type="button" class="nav-chip px-2 py-1 rounded-full text-[11px] font-extrabold transition">Bảng full</button>
+        <button id="btnInstallApp" type="button" title="Cài app ra màn hình chính (Android & iPhone)" class="px-2 py-1 rounded-full bg-amber-500 hover:bg-amber-600 text-white text-[10.5px] font-extrabold flex items-center gap-1 shadow-xs active:scale-95 transition">
+          <i data-lucide="download" class="w-3 h-3"></i>
+          <span>Cài App</span>
+        </button>
+        <button id="btnNavSync" type="button" title="Đồng bộ Google Sheet & Ưu đãi %" class="nav-chip w-7 h-7 rounded-full flex items-center justify-center transition">
+          <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+        </button>
+        <button id="btnThemeToggle" type="button" title="Đổi giao diện Sáng/Tối" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-amber-300 flex items-center justify-center transition">
+          <i id="themeIcon" data-lucide="moon" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT (Tối ưu gói gọn trong 1 màn hình điện thoại) -->
+  <main class="max-w-md md:max-w-2xl mx-auto px-2.5 pt-2">
+
+    <!-- ==================== VIEW 1: TRA CỨU NHANH (1 MÀN HÌNH) ==================== -->
+    <section id="view-lookup" class="view-panel">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-2.5 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-2">
+
+        <!-- Sector Switch: Nhóm CE | Nhóm ICT -->
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="btnSectorCE" type="button" class="py-1.5 px-2 rounded-xl text-xs font-extrabold transition">Nhóm CE</button>
+          <button id="btnSectorICT" type="button" class="py-1.5 px-2 rounded-xl text-xs font-extrabold transition">Nhóm ICT</button>
+        </div>
+
+        <!-- Compact Category Chips -->
+        <div id="categoryChips" class="flex flex-wrap gap-1"></div>
+
+        <!-- Centered Compact Price Input -->
+        <div class="relative">
+          <input id="priceInput" type="text" inputmode="numeric" placeholder="Nhập hoặc chọn nhanh mốc giá"
+            class="w-full text-center text-sm font-extrabold text-slate-900 dark:text-white bg-slate-100/80 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-amber-500 focus:bg-white dark:focus:bg-slate-900 rounded-xl pl-3 pr-8 py-2 outline-none transition placeholder:font-semibold placeholder:text-xs placeholder:text-slate-400">
+          <button id="btnClearPrice" type="button" title="Xóa giá" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-200 flex items-center justify-center">
+            <i data-lucide="x" class="w-3 h-3"></i>
+          </button>
+        </div>
+
+        <!-- Horizontal Amber-Outlined Quick Price Chips -->
+        <div id="quickPresets" class="flex items-center gap-1 overflow-x-auto no-scrollbar"></div>
+
+        <!-- Promo Toggle + Tier Badge (1 slim line) -->
+        <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-slate-100 dark:border-slate-800">
+          <label class="flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="togglePromo" type="checkbox" checked class="w-3.5 h-3.5 accent-amber-500 rounded cursor-pointer">
+            <span class="text-[11px] font-bold text-slate-700 dark:text-slate-200">Ưu đãi Thợ ĐMX <span class="text-dmxRed">(-15~25%)</span></span>
+          </label>
+          <span id="tierBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 truncate max-w-[155px]"></span>
+        </div>
+
+        <!-- Compact Price Results (Fits completely on 1 screen) -->
+        <div id="resultsContainer" class="space-y-1.5 pt-0.5"></div>
+
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: BẢNG FULL ĐẦY ĐỦ ==================== -->
+    <section id="view-tables" class="view-panel hidden">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-2.5 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-xs font-extrabold text-slate-900 dark:text-white">Bảng giá chuẩn Thợ ĐMX</h2>
+          <label class="flex items-center gap-1 text-[10px] font-bold bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 px-2 py-0.5 rounded-full border border-amber-200 dark:border-amber-800 cursor-pointer">
+            <input id="toggleTablePromo" type="checkbox" class="accent-amber-500">
+            Sau giảm
+          </label>
+        </div>
+
+        <div id="tablePills" class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+          <button data-tbl="ce_1doi1" type="button" class="tbl-pill px-2.5 py-1 rounded-full text-[11px] font-bold border shrink-0 transition">CE • 1 Đổi 1</button>
+          <button data-tbl="ce_bhmr" type="button" class="tbl-pill px-2.5 py-1 rounded-full text-[11px] font-bold border shrink-0 transition">CE • BHMR</button>
+          <button data-tbl="ict_1doi1" type="button" class="tbl-pill px-2.5 py-1 rounded-full text-[11px] font-bold border shrink-0 transition">ICT • 1 Đổi 1</button>
+          <button data-tbl="ict_bhmr" type="button" class="tbl-pill px-2.5 py-1 rounded-full text-[11px] font-bold border shrink-0 transition">ICT • BHMR</button>
+          <button data-tbl="ict_scrv" type="button" class="tbl-pill px-2.5 py-1 rounded-full text-[11px] font-bold border shrink-0 transition">ICT • Rơi vỡ</button>
+        </div>
+
+        <div id="tableRenderArea" class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 max-h-[72vh] overflow-y-auto"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: ĐỒNG BỘ GOOGLE SHEET & ƯU ĐÃI % ==================== -->
+    <section id="view-sync" class="view-panel hidden space-y-2.5">
+      <!-- Google Apps Script Sync -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-slate-200/80 dark:border-slate-800 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 flex items-center justify-center shrink-0">
+              <i data-lucide="sheet" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h2 class="text-xs font-extrabold text-slate-900 dark:text-white">Đồng bộ Google Sheet</h2>
+              <p id="lastSyncInfo" class="text-[10px] text-slate-400">Chưa đồng bộ</p>
+            </div>
+          </div>
+          <button id="btnSaveUrl" type="button" class="px-3 py-1 rounded-lg bg-navy dark:bg-amber-500 text-white text-[11px] font-extrabold">Lưu URL</button>
+        </div>
+
+        <input id="scriptUrlInput" type="url" placeholder="Dán URL Web App Apps Script (https://script.google.com/macros/s/.../exec)"
+          class="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:border-amber-500 outline-none">
+
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="btnPushCloud" type="button" class="py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5">
+            <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i> Sao lưu lên Sheet
+          </button>
+          <button id="btnPullCloud" type="button" class="py-2 px-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5">
+            <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i> Tải từ Sheet
+          </button>
+        </div>
+      </div>
+
+      <!-- Promo % Config -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-slate-200/80 dark:border-slate-800 space-y-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-extrabold text-slate-900 dark:text-white">Cấu hình % Ưu đãi Thợ ĐMX</h3>
+          <button id="btnResetPromos" type="button" class="text-[11px] font-bold text-amber-600 hover:underline">Mặc định</button>
+        </div>
+        <div id="promoSettingsGrid" class="space-y-1.5"></div>
+        <button id="btnSavePromos" type="button" class="w-full py-2 rounded-xl bg-navy dark:bg-amber-500 text-white text-xs font-extrabold">
+          Lưu cấu hình ưu đãi
+        </button>
+      </div>
+
+      <!-- JSON Backup -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2">
+        <span class="text-[11px] font-bold text-slate-500">File dự phòng JSON</span>
+        <div class="flex gap-1.5">
+          <button id="btnExportJson" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] font-bold flex items-center gap-1">
+            <i data-lucide="download" class="w-3 h-3"></i> Xuất
+          </button>
+          <label class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] font-bold flex items-center gap-1 cursor-pointer">
+            <i data-lucide="upload" class="w-3 h-3"></i> Nhập
+            <input id="inputImportJson" type="file" accept=".json" class="hidden">
+          </label>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- INSTALL APP MODAL (Hỗ trợ cả Android & iPhone) -->
+  <div id="installModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-4 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600 to-blue-800 border-2 border-amber-400 text-amber-300 flex items-center justify-center shrink-0">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Cài BH Thợ ĐMX ra màn hình</h3>
+            <p class="text-[11px] text-slate-400">Mở toàn màn hình nhanh như ứng dụng</p>
+          </div>
+        </div>
+        <button id="btnCloseInstallModal" type="button" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Tabs Android / iPhone -->
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+        <button id="btnGuideAndroid" type="button" class="py-1.5 rounded-lg text-xs font-extrabold transition">Android (Chrome)</button>
+        <button id="btnGuideIOS" type="button" class="py-1.5 rounded-lg text-xs font-extrabold transition">iPhone (Safari)</button>
+      </div>
+
+      <!-- Android Guide -->
+      <div id="guideAndroid" class="space-y-2 text-xs text-slate-700 dark:text-slate-200">
+        <button id="btnNativeInstall" type="button" class="hidden w-full py-2.5 px-3 rounded-xl bg-dmxBlue hover:bg-blue-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm">
+          <i data-lucide="download" class="w-4 h-4"></i> Cài đặt ngay (1 chạm)
+        </button>
+        <div class="bg-slate-50 dark:bg-slate-800/80 rounded-2xl p-3 space-y-2">
+          <div class="flex items-start gap-2">
+            <span class="w-5 h-5 rounded-full bg-amber-500 text-white text-[10px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">1</span>
+            <span>Mở link ứng dụng bằng trình duyệt <strong>Google Chrome</strong>.</span>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="w-5 h-5 rounded-full bg-amber-500 text-white text-[10px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">2</span>
+            <span>Bấm biểu tượng <strong>3 chấm (⋮)</strong> ở góc trên bên phải.</span>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="w-5 h-5 rounded-full bg-amber-500 text-white text-[10px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">3</span>
+            <span>Chọn <strong>Thêm vào màn hình chính</strong> (hoặc <strong>Cài đặt ứng dụng</strong>) → bấm <strong>Thêm</strong>.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- iOS Guide -->
+      <div id="guideIOS" class="hidden space-y-2 text-xs text-slate-700 dark:text-slate-200">
+        <div class="bg-slate-50 dark:bg-slate-800/80 rounded-2xl p-3 space-y-2">
+          <div class="flex items-start gap-2">
+            <span class="w-5 h-5 rounded-full bg-dmxBlue text-white text-[10px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">1</span>
+            <span>Mở link ứng dụng bằng trình duyệt <strong>Safari</strong> (không mở trong Zalo/Messenger).</span>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="w-5 h-5 rounded-full bg-dmxBlue text-white text-[10px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">2</span>
+            <span>Bấm nút <strong>Chia sẻ (biểu tượng ô vuông có mũi tên lên ⬆️)</strong> ở thanh dưới cùng.</span>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="w-5 h-5 rounded-full bg-dmxBlue text-white text-[10px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">3</span>
+            <span>Cuộn xuống chọn <strong>Thêm vào MH chính (Add to Home Screen)</strong> → bấm <strong>Thêm</strong>.</span>
+          </div>
+        </div>
+      </div>
+
+      <button id="btnDoneInstallModal" type="button" class="w-full py-2.5 rounded-xl bg-navy dark:bg-amber-500 text-white text-xs font-extrabold">Đã hiểu</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-12 left-3 right-3 max-w-sm mx-auto z-50 pointer-events-none opacity-0 translate-y-[-6px] transition-all duration-200">
+    <div id="toastBox" class="bg-navy text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
+      <span id="toastMsg">Đã lưu!</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 0. TẠO ICON PNG & PWA MANIFEST TỰ ĐỘNG (CHO CẢ ANDROID & IPHONE)
+    // =========================================================================
+
+    let deferredInstallPrompt = null;
+
+    function initPwaIconAndManifest() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        // Background gradient ĐMX Blue
+        const grad = ctx.createLinearGradient(0, 0, 512, 512);
+        grad.addColorStop(0, '#0066FF');
+        grad.addColorStop(1, '#003D99');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 512, 512);
+
+        // Yellow Shield outline
+        ctx.beginPath();
+        ctx.moveTo(256, 72);
+        ctx.lineTo(410, 130);
+        ctx.lineTo(410, 252);
+        ctx.quadraticCurveTo(410, 385, 256, 444);
+        ctx.quadraticCurveTo(102, 385, 102, 252);
+        ctx.lineTo(102, 130);
+        ctx.closePath();
+        ctx.fillStyle = '#FFDD00';
+        ctx.fill();
+
+        // Inner Shield
+        ctx.beginPath();
+        ctx.moveTo(256, 100);
+        ctx.lineTo(384, 148);
+        ctx.lineTo(384, 248);
+        ctx.quadraticCurveTo(384, 362, 256, 412);
+        ctx.quadraticCurveTo(128, 362, 128, 248);
+        ctx.lineTo(128, 148);
+        ctx.closePath();
+        ctx.fillStyle = '#0047B3';
+        ctx.fill();
+
+        // Checkmark
+        ctx.strokeStyle = '#FFDD00';
+        ctx.lineWidth = 30;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(192, 242);
+        ctx.lineTo(238, 288);
+        ctx.lineTo(328, 192);
+        ctx.stroke();
+
+        // Bottom Text "ĐMX"
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 54px Inter, system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('BH ĐMX', 256, 362);
+
+        const pngUrl = canvas.toDataURL('image/png');
+        const appleIcon = document.getElementById('appleTouchIcon');
+        if (appleIcon) appleIcon.href = pngUrl;
+
+        const manifestObj = {
+          name: 'BH Thợ ĐMX — Tra Cứu Nhanh',
+          short_name: 'BH Thợ ĐMX',
+          start_url: window.location.href,
+          display: 'standalone',
+          background_color: '#F3F5F9',
+          theme_color: '#0052CC',
+          icons: [
+            { src: pngUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: pngUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestLink = document.getElementById('pwaManifest');
+        if (manifestLink) manifestLink.href = URL.createObjectURL(blob);
+      } catch (e) {
+        // Ignore
+      }
+    }
+
+    function isIOSDevice() {
+      return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+
+    function isStandaloneApp() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const nativeBtn = document.getElementById('btnNativeInstall');
+      if (nativeBtn) nativeBtn.classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('btnInstallApp');
+      if (btn) btn.classList.add('hidden');
+      showToast('Đã cài BH Thợ ĐMX ra màn hình chính!');
+    });
+
+    // =========================================================================
+    // 1. DỮ LIỆU BẢNG GIÁ CHUẨN THỢ ĐMX (CE & ICT)
+    // =========================================================================
+
+    const CE_TIERS = [
+      { min: 0, max: 5000000, label: '0 – 5Tr' },
+      { min: 5000001, max: 10000000, label: '5 – 10Tr' },
+      { min: 10000001, max: 15000000, label: '10 – 15Tr' },
+      { min: 15000001, max: 20000000, label: '15 – 20Tr' },
+      { min: 20000001, max: 25000000, label: '20 – 25Tr' },
+      { min: 25000001, max: 30000000, label: '25 – 30Tr' },
+      { min: 30000001, max: 40000000, label: '30 – 40Tr' },
+      { min: 40000001, max: 50000000, label: '40 – 50Tr' },
+      { min: 50000001, max: 100000000, label: '50 – 100Tr' },
+      { min: 100000001, max: 150000000, label: '100 – 150Tr' },
+      { min: 150000001, max: 200000000, label: '150 – 200Tr' },
+      { min: 200000001, max: 250000000, label: '200 – 250Tr' },
+      { min: 250000001, max: 300000000, label: '250 – 300Tr' }
+    ];
+
+    const ICT_TIERS = [
+      { min: 0, max: 3000000, label: '0 – 3Tr' },
+      { min: 3000001, max: 5000000, label: '3 – 5Tr' },
+      { min: 5000001, max: 7000000, label: '5 – 7Tr' },
+      { min: 7000001, max: 10000000, label: '7 – 10Tr' },
+      { min: 10000001, max: 15000000, label: '10 – 15Tr' },
+      { min: 15000001, max: 20000000, label: '15 – 20Tr' },
+      { min: 20000001, max: 25000000, label: '20 – 25Tr' },
+      { min: 25000001, max: 30000000, label: '25 – 30Tr' },
+      { min: 30000001, max: 40000000, label: '30 – 40Tr' },
+      { min: 40000001, max: 50000000, label: '40 – 50Tr' },
+      { min: 50000001, max: 80000000, label: '50 – 80Tr' },
+      { min: 80000001, max: 110000000, label: '80 – 110Tr' }
+    ];
+
+    const CE_CATEGORIES = [
+      { id: 'tivi', name: 'Tivi', bhmrKey: 'tivi', promoBhmr: 'ce_bhmr_tivi_tulanh' },
+      { id: 'may_lanh', name: 'Máy lạnh', bhmrKey: 'may_lanh_mnn', promoBhmr: 'ce_bhmr_khac' },
+      { id: 'may_giat', name: 'Giặt, Sấy, Rửa chén', bhmrKey: 'may_giat', promoBhmr: 'ce_bhmr_khac' },
+      { id: 'tu_lanh', name: 'Tủ lạnh, mát, đông', bhmrKey: 'tu_lanh', promoBhmr: 'ce_bhmr_tivi_tulanh' },
+      { id: 'loc_nuoc', name: 'Lọc nước tủ/bàn', bhmrKey: 'loc_nuoc', promoBhmr: 'ce_bhmr_khac' },
+      { id: 'loc_tong', name: 'Lọc tổng đầu nguồn', bhmrKey: 'loc_nuoc', promoBhmr: 'ce_bhmr_khac' },
+      { id: 'nong_lanh', name: 'Nước nóng lạnh', bhmrKey: 'loc_nuoc', promoBhmr: 'ce_bhmr_khac' },
+      { id: 'may_nuoc_nong', name: 'Máy nước nóng', bhmrKey: 'may_lanh_mnn', promoBhmr: 'ce_bhmr_khac' }
+    ];
+
+    const ICT_CATEGORIES = [
+      { id: 'android', name: 'Android', special: false },
+      { id: 'iphone', name: 'iPhone', special: false },
+      { id: 'ip18_pro', name: 'iP 18 Pro/PM', special: true },
+      { id: 'ip_duo', name: 'iPhone Duo', special: true },
+      { id: 'laptop', name: 'Laptop (trừ Apple)', special: false },
+      { id: 'macbook', name: 'MacBook', special: false },
+      { id: 'tablet', name: 'Tablet (trừ Apple)', special: false },
+      { id: 'ipad', name: 'iPad', special: false },
+      { id: 'applewatch', name: 'Apple Watch', special: false }
+    ];
+
+    const CE_1DOI1 = {
+      tivi:          [200000, 525000, 875000, 1225000, 1575000, 1925000, 2450000, 3150000, 5250000, null, null, null, null],
+      may_lanh:      [200000, 250000, 350000,  350000,  350000,  350000,  350000,  350000,  350000, null, null, null, null],
+      may_giat:      [400000, 400000, 700000,  700000, 1350000, 1350000, 1350000, 1350000, 1350000, null, null, null, null],
+      tu_lanh:       [400000, 400000, 700000,  700000, 1350000, 1350000, 1350000, 1350000, 1350000, null, null, null, null],
+      loc_nuoc:      [280000, 350000, 580000,  740000, 1010000, 1260000, 1610000, 2050000, 3410000, 5660000, 7920000, 10200000, 12460000],
+      loc_tong:      [290000, 380000, 600000,  830000, 1060000, 1280000, 1630000, 2080000, 3430000, 5700000, 7960000, 10220000, 12480000],
+      nong_lanh:     [280000, 380000, 710000,  910000, 1250000, 1550000, 1970000, 2520000, 4200000, 6980000, 9740000, 12530000, 15310000],
+      may_nuoc_nong: ['SPECIAL_MNN', 340000, 565000, 790000, 1015000, 1240000, 1575000, 2025000, 3375000, null, null, null, null]
+    };
+
+    function getMayNuocNong1Doi1(price) {
+      if (price <= 2000000) return { price: 90000, subTier: '≤ 2Tr' };
+      if (price <= 4000000) return { price: 135000, subTier: '2–4Tr' };
+      return { price: 205000, subTier: '4–5Tr' };
+    }
+
+    const CE_BHMR = {
+      tivi: [
+        [280000, 530000, 745000], [500000, 950000, 1330000], [750000, 1450000, 2025000],
+        [1050000, 2000000, 2805000], [1250000, 2380000, 3345000], [1550000, 2950000, 4145000],
+        [2000000, 3800000, 5335000], [2500000, 4750000, 6670000], [4300000, 8150000, 11430000],
+        [6630000, 12500000, 17490000], [9280000, 17500000, 24480000], [11930000, 22500000, 31580000],
+        [15330000, 28930000, 40740000]
+      ],
+      may_lanh_mnn: [
+        [240000, 460000, 640000], [420000, 800000, 1125000], [640000, 1250000, 1755000],
+        [920000, 1750000, 2455000], [1150000, 2300000, 3225000], [1300000, 2500000, 3520000],
+        [1650000, 3150000, 4415000], [2100000, 4000000, 5620000], [3200000, 6100000, 8560000],
+        null, null, null, null
+      ],
+      may_giat: [
+        [270000, 510000, 715000], [440000, 850000, 1200000], [660000, 1250000, 1755000],
+        [950000, 1800000, 2535000], [1200000, 2300000, 3225000], [1450000, 2750000, 3865000],
+        [1750000, 3350000, 4700000], [2200000, 4200000, 5890000], [3300000, 6300000, 8830000],
+        null, null, null, null
+      ],
+      tu_lanh: [
+        [220000, 420000, 595000], [390000, 740000, 1040000], [600000, 1150000, 1610000],
+        [880000, 1680000, 2360000], [1100000, 2100000, 2945000], [1200000, 2300000, 3225000],
+        [1550000, 2950000, 4145000], [2000000, 3800000, 5335000], [3100000, 5900000, 8280000],
+        [4250000, 8080000, 11180000], null, null, null
+      ],
+      loc_nuoc: [
+        [250000, 475000, 465000], [375000, 712500, 985000], [625000, 1187500, 1645000],
+        [875000, 1662500, 2305000], [1125000, 2137500, 2955000], [1375000, 2612500, 3615000],
+        [1750000, 3325000, 4600000], null, null, null, null, null, null
+      ]
+    };
+
+    const ICT_1DOI1 = {
+      android:    [200000, 200000, 250000, 355000, 495000,  710000,  945000, 1155000, 1470000, 1840000, 2430000, null],
+      laptop:     [180000, 300000, 420000, 600000, 900000, 1200000, 1500000, 1800000, 2400000, 3000000, 4800000, null],
+      tablet:     [145000, 245000, 450000, 450000, 720000,  850000, 1165000, 1460000, 1700000, 2430000, 3890000, null],
+      iphone:     [700000, 700000, 700000, 700000, 700000,  700000,  700000,  700000,  700000,  700000,  700000, 700000],
+      macbook:    [  null,   null,   null,   null,   null,  630000,  630000,  630000,  630000,  630000, 1890000, null],
+      ipad:       [  null,   null, 360000, 360000, 400000,  400000,  400000,  400000,  400000,  400000,  400000, null],
+      applewatch: [  null, 270000, 270000, 270000, 270000,  270000,  270000,    null,    null,    null,    null, null]
+    };
+
+    const ICT_BHMR = {
+      android:    [ 90000, 300000, 550000, 550000, 750000, 1050000, 1250000, 1550000, 2000000, 2500000, 3565000, null],
+      laptop:     [280000, 280000, 500000, 500000, 700000, 1050000, 1250000, 1550000, 1900000, 2400000, 3400000, null],
+      tablet:     [ 80000, 245000, 450000, 450000, 610000,  855000, 1015000, 1260000, 1620000, 2025000, 4320000, null],
+      iphone:     [590000, 590000, 590000, 590000, 590000,  590000,  590000,  590000,  590000,  590000,  590000, null],
+      macbook:    [  null,   null,   null,   null,   null,  990000,  990000,  990000, 1260000, 1260000, 1800000, null],
+      ipad:       [  null,   null, 630000, 630000, 675000,  945000, 1125000, 1395000, 1800000, 2250000, 2750000, null],
+      applewatch: [  null, 405000, 405000, 405000, 405000,  405000,  405000,    null,    null,    null,    null, null]
+    };
+
+    const ICT_SCRV = {
+      android: [
+        [160000, 260000], [225000, 380000], [335000, 555000], [455000, 760000],
+        [660000, 1120000], [945000, 1640000], [1120000, 1980000], [1380000, 2365000],
+        [1970000, 3100000], [2520000, 4620000], [3425000, 4965000], null
+      ],
+      laptop: [
+        [180000, 295000], [295000, 495000], [415000, 690000], [595000, 990000],
+        [890000, 1480000], [1185000, 1950000], [1340000, 2270000], [2575000, 2930000],
+        [2725000, 3910000], [2960000, 4885000], [4735000, 7895000], null
+      ],
+      tablet: [
+        [145000, 240000], [245000, 295000], [450000, 620000], [450000, 620000],
+        [610000, 915000], [850000, 1280000], [1015000, 1640000], [1260000, 2005000],
+        [1620000, 2555000], [2025000, 3280000], [2025000, 4740000], null
+      ],
+      iphone: [
+        [150000, 270000], [200000, 350000], [310000, 530000], [430000, 770000],
+        [640000, 1140000], [1135000, 1775000], [1150000, 2185000], [1730000, 2560000],
+        [2085000, 3775000], [2290000, 4420000], [3310000, 6315000], [4555000, 8685000]
+      ],
+      macbook: [
+        null, null, null, null, null,
+        [930000, 1755000], [1305000, 2170000], [1425000, 2700000],
+        [1845000, 3555000], [2340000, 4445000], [3530000, 5970000], null
+      ],
+      ipad: [
+        null, null, [310000, 560000], [430000, 780000],
+        [755000, 1160000], [840000, 1540000], [1070000, 2010000], [1290000, 2430000],
+        [1670000, 3160000], [2110000, 4010000], [3180000, 6050000], null
+      ],
+      applewatch: [
+        null, [220000, 390000], [360000, 600000], [430000, 805000],
+        [595000, 988000], [840000, 1580000], [1070000, 2010000],
+        null, null, null, null, null
+      ]
+    };
+
+    const ICT_SPECIAL = {
+      ip18_pro: {
+        bh1doi1: { price: 480000, note: 'Mã 1997161000140' },
+        bhmr12:  { price: 575000, note: 'iP 18 Pro/PM' },
+        scrv6:   null,
+        scrv12:  { price: 1775000, note: 'iP 18 Pro/PM' }
+      },
+      ip_duo: {
+        bh1doi1: null,
+        bhmr12:  null,
+        scrv6:   null,
+        scrv12:  { price: 3220000, note: 'iPhone Duo' }
+      }
+    };
+
+    const DEFAULT_PROMOS = {
+      ict_bhmr_12: 15,
+      ict_bhmr_ip18: 25,
+      ce_bhmr_tivi_tulanh: 20,
+      ce_bhmr_khac: 15,
+      ict_scrv_6: 15,
+      ict_scrv_12: 15,
+      ict_scrv_ip18: 25,
+      bh_1doi1: 0
+    };
+
+    const PROMO_LABELS = [
+      { key: 'ce_bhmr_tivi_tulanh', label: 'BHMR CE: Tivi / Tủ lạnh, đông, mát', group: 'BHMR' },
+      { key: 'ce_bhmr_khac',        label: 'BHMR CE: Máy lạnh / Lọc nước / Giặt, sấy', group: 'BHMR' },
+      { key: 'ict_bhmr_12',         label: 'BHMR ICT (trừ iP 18 Pro/PM) - 12T', group: 'BHMR' },
+      { key: 'ict_bhmr_ip18',       label: 'BHMR iPhone 18 Pro/PM - 12T', group: 'BHMR' },
+      { key: 'ict_scrv_6',          label: 'Rơi vỡ ICT - 6T', group: 'SCRV' },
+      { key: 'ict_scrv_12',         label: 'Rơi vỡ ICT (trừ iP 18 Pro/PM) - 12T', group: 'SCRV' },
+      { key: 'ict_scrv_ip18',       label: 'Rơi vỡ iPhone 18 Pro/PM - 12T', group: 'SCRV' },
+      { key: 'bh_1doi1',            label: 'Bảo hành 1 Đổi 1 (CE & ICT)', group: '1Đ1' }
+    ];
+
+    // =========================================================================
+    // 2. STATE & STORAGE
+    // =========================================================================
+
+    const STORAGE_KEY = 'dmx_bh_tho_state_v1';
+    const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzyI_Qop3y3r8Gp3dG9R_8l2a_g1Iu_iVg0lbVNR7ijOqyqJgCTsQwyx0HKbLlMDZYF/exec';
+
+    const state = {
+      activeView: 'lookup',
+      sector: 'CE',
+      category: 'tivi',
+      price: 15000000,
+      applyPromo: true,
+      activeTable: 'ce_1doi1',
+      tableShowPromo: false,
+      promos: { ...DEFAULT_PROMOS },
+      scriptUrl: DEFAULT_SCRIPT_URL,
+      lastSync: null,
+      darkMode: false
+    };
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.promos && typeof parsed.promos === 'object') {
+          state.promos = { ...DEFAULT_PROMOS, ...parsed.promos };
+        }
+        if (typeof parsed.scriptUrl === 'string' && parsed.scriptUrl.trim()) state.scriptUrl = parsed.scriptUrl;
+        if (parsed.lastSync) state.lastSync = parsed.lastSync;
+        if (typeof parsed.darkMode === 'boolean') state.darkMode = parsed.darkMode;
+      } catch (e) {
+        // Ignore
+      }
+    }
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          promos: state.promos,
+          scriptUrl: state.scriptUrl,
+          lastSync: state.lastSync,
+          darkMode: state.darkMode
+        }));
+      } catch (e) {
+        // Ignore
+      }
+    }
+
+    // =========================================================================
+    // 3. HELPERS
+    // =========================================================================
+
+    function formatVND(num) {
+      if (num === null || num === undefined || isNaN(num)) return '-';
+      return Math.round(num).toLocaleString('vi-VN') + 'đ';
+    }
+
+    function formatNumber(num) {
+      if (num === null || num === undefined || isNaN(num)) return '';
+      return Math.round(num).toLocaleString('en-US');
+    }
+
+    function parsePriceInput(str) {
+      const cleaned = String(str || '').replace(/[^\d]/g, '');
+      return cleaned ? parseInt(cleaned, 10) : 0;
+    }
+
+    function applyDiscount(price, pct) {
+      if (!price) return 0;
+      const p = state.applyPromo ? (Number(pct) || 0) : 0;
+      return Math.round(price * (100 - p) / 100);
+    }
+
+    function applyDiscountForce(price, pct, enabled) {
+      if (!price) return null;
+      const p = enabled ? (Number(pct) || 0) : 0;
+      return Math.round(price * (100 - p) / 100);
+    }
+
+    function findTierIndex(tiers, price) {
+      if (!price || price <= 0) return -1;
+      for (let i = 0; i < tiers.length; i++) {
+        if (price >= tiers[i].min && price <= tiers[i].max) return i;
+      }
+      return -1;
+    }
+
+    let toastTimer = null;
+    function showToast(msg, type = 'success') {
+      const toast = document.getElementById('toast');
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastMsg').textContent = msg;
+      box.className = 'text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-lg flex items-center gap-2 ' +
+        (type === 'error' ? 'bg-red-600' : type === 'info' ? 'bg-blue-600' : 'bg-navy');
+      toast.style.opacity = '1';
+      toast.style.transform = 'translateY(0)';
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+      }, 2400);
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', state.darkMode);
+      const icon = document.getElementById('themeIcon');
+      if (icon) {
+        icon.setAttribute('data-lucide', state.darkMode ? 'sun' : 'moon');
+        lucide.createIcons();
+      }
+    }
+
+    // =========================================================================
+    // 4. RENDER NAVIGATION & LOOKUP (1-SCREEN COMPACT)
+    // =========================================================================
+
+    function renderNavigation() {
+      const setBtn = (id, active, isIcon) => {
+        const el = document.getElementById(id);
+        if (isIcon) {
+          el.className = 'nav-chip w-7 h-7 rounded-full flex items-center justify-center transition ' +
+            (active ? 'bg-navy dark:bg-amber-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300');
+        } else {
+          el.className = 'nav-chip px-2 py-1 rounded-full text-[11px] font-extrabold transition ' +
+            (active ? 'bg-navy dark:bg-amber-500 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300');
+        }
+      };
+      setBtn('btnNavLookup', state.activeView === 'lookup', false);
+      setBtn('btnNavTables', state.activeView === 'tables', false);
+      setBtn('btnNavSync', state.activeView === 'sync', true);
+
+      document.querySelectorAll('.view-panel').forEach(v => {
+        v.classList.toggle('hidden', v.id !== `view-${state.activeView}`);
+      });
+
+      // Ẩn nút Cài App nếu đã mở từ màn hình chính (standalone)
+      if (isStandaloneApp()) {
+        const installBtn = document.getElementById('btnInstallApp');
+        if (installBtn) installBtn.classList.add('hidden');
+      }
+    }
+
+    function renderSectorAndCategories() {
+      const btnCE = document.getElementById('btnSectorCE');
+      const btnICT = document.getElementById('btnSectorICT');
+      const activeCls = 'py-1.5 px-2 rounded-xl text-xs font-extrabold bg-amber-500 text-white shadow-xs transition';
+      const inactiveCls = 'py-1.5 px-2 rounded-xl text-xs font-bold bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition';
+      btnCE.className = state.sector === 'CE' ? activeCls : inactiveCls;
+      btnICT.className = state.sector === 'ICT' ? activeCls : inactiveCls;
+
+      const list = state.sector === 'CE' ? CE_CATEGORIES : ICT_CATEGORIES;
+      if (!list.some(c => c.id === state.category)) state.category = list[0].id;
+
+      const chipsEl = document.getElementById('categoryChips');
+      chipsEl.innerHTML = list.map(c => {
+        const active = c.id === state.category;
+        return `<button type="button" data-cat="${c.id}" class="cat-chip px-2.5 py-1 rounded-full text-[11px] leading-tight font-bold border transition ${
+          active
+            ? 'bg-navy dark:bg-amber-500 text-white border-navy dark:border-amber-500'
+            : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200/90 dark:border-slate-700'
+        }">${c.name}</button>`;
+      }).join('');
+
+      chipsEl.querySelectorAll('.cat-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.category = btn.dataset.cat;
+          renderLookup();
+        });
+      });
+
+      const presets = [3000000, 5000000, 7000000, 10000000, 12000000, 15000000, 20000000, 25000000, 35000000, 50000000];
+      const presetsEl = document.getElementById('quickPresets');
+      presetsEl.innerHTML = presets.map(v => {
+        const active = state.price === v;
+        return `<button type="button" data-preset="${v}" class="preset-btn px-2.5 py-1 rounded-xl text-[11px] font-extrabold border shrink-0 transition ${
+          active
+            ? 'bg-amber-500 text-white border-amber-500'
+            : 'bg-amber-50/70 dark:bg-amber-950/30 text-amber-900 dark:text-amber-300 border-amber-300/90 dark:border-amber-700'
+        }">${v / 1000000} Tr</button>`;
+      }).join('');
+
+      presetsEl.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.price = parseInt(btn.dataset.preset, 10);
+          document.getElementById('priceInput').value = formatNumber(state.price);
+          renderLookup();
+        });
+      });
+    }
+
+    function renderMiniCard(title, sub, orig, finalVal, pct, months, accent) {
+      if (!orig) {
+        return `<div class="rounded-xl p-2 bg-slate-50/60 dark:bg-slate-800/40 border border-dashed border-slate-200 dark:border-slate-700 flex flex-col justify-center items-center text-center">
+          <div class="text-[10px] font-bold text-slate-400">${title}</div>
+          <div class="text-[11px] font-semibold text-slate-300 dark:text-slate-600 mt-0.5">Không áp dụng</div>
+        </div>`;
+      }
+      const perDay = Math.round(finalVal / (months * 30));
+      const borderCls = accent === 'emerald' ? 'border-emerald-200/90 dark:border-emerald-800/60 bg-emerald-50/40 dark:bg-emerald-950/20'
+        : accent === 'amber' ? 'border-amber-200/90 dark:border-amber-800/60 bg-amber-50/40 dark:bg-amber-950/20'
+        : 'border-blue-200/90 dark:border-blue-800/60 bg-blue-50/40 dark:bg-blue-950/20';
+      return `<div class="rounded-xl p-2 border ${borderCls} flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[11px] font-extrabold text-slate-800 dark:text-white truncate">${title}</span>
+          ${pct > 0 ? `<span class="px-1 py-0.2 rounded bg-red-100 dark:bg-red-900/60 text-dmxRed dark:text-red-300 text-[9px] font-extrabold shrink-0">-${pct}%</span>` : ''}
+        </div>
+        <div class="mt-1">
+          ${pct > 0 ? `<div class="text-[10px] text-slate-400 line-through leading-none">${formatVND(orig)}</div>` : (sub ? `<div class="text-[9.5px] text-slate-400 truncate leading-tight">${sub}</div>` : '')}
+          <div class="text-[13px] sm:text-sm font-extrabold text-dmxBlue dark:text-amber-400 leading-tight mt-0.5">${formatVND(finalVal)}</div>
+          <div class="text-[9.5px] font-bold text-emerald-600 dark:text-emerald-400 leading-tight">~${formatVND(perDay)}/ngày</div>
+        </div>
+      </div>`;
+    }
+
+    function renderResults() {
+      document.getElementById('btnClearPrice').classList.toggle('hidden', !state.price);
+      const badgeEl = document.getElementById('tierBadge');
+      const container = document.getElementById('resultsContainer');
+      const price = state.price;
+
+      if (state.sector === 'CE') {
+        const cat = CE_CATEGORIES.find(c => c.id === state.category) || CE_CATEGORIES[0];
+        if (!price || price <= 0) {
+          badgeEl.classList.add('hidden');
+          container.innerHTML = `<div class="py-5 text-center text-xs font-medium text-slate-400">Chọn mốc giá chẵn hoặc nhập giá máy để xem phí BH.</div>`;
+          return;
+        }
+        const tierIdx = findTierIndex(CE_TIERS, price);
+        if (tierIdx === -1) {
+          badgeEl.textContent = 'Vượt khung 300Tr';
+          badgeEl.classList.remove('hidden');
+          container.innerHTML = `<div class="py-4 text-center text-xs font-bold text-slate-400">Không có gói cho khung giá này.</div>`;
+          return;
+        }
+
+        badgeEl.textContent = 'Khung ' + CE_TIERS[tierIdx].label;
+        badgeEl.classList.remove('hidden');
+
+        let raw1Doi1 = CE_1DOI1[cat.id][tierIdx];
+        let sub1Doi1 = 'Đổi mới 12 tháng';
+        if (raw1Doi1 === 'SPECIAL_MNN') {
+          const mnn = getMayNuocNong1Doi1(price);
+          raw1Doi1 = mnn.price;
+          sub1Doi1 = `Mức con ${mnn.subTier}`;
+        }
+        const pct1D1 = state.applyPromo ? (state.promos.bh_1doi1 || 0) : 0;
+        const fin1D1 = raw1Doi1 ? applyDiscount(raw1Doi1, state.promos.bh_1doi1 || 0) : null;
+
+        const bar1Doi1 = raw1Doi1 ? `
+          <div class="rounded-xl px-2.5 py-2 border border-blue-200/90 dark:border-blue-800/60 bg-blue-50/50 dark:bg-blue-950/25 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-extrabold text-slate-900 dark:text-white">BH 1 Đổi 1 (12 tháng)</div>
+              <div class="text-[10px] text-slate-500 dark:text-slate-400">${sub1Doi1}</div>
+            </div>
+            <div class="text-right">
+              ${pct1D1 > 0 ? `<span class="text-[10px] text-slate-400 line-through mr-1">${formatVND(raw1Doi1)}</span><span class="px-1 rounded bg-red-100 text-dmxRed text-[9px] font-extrabold">-${pct1D1}%</span>` : ''}
+              <div class="text-sm font-extrabold text-dmxBlue dark:text-amber-400 leading-tight">${formatVND(fin1D1)}</div>
+              <div class="text-[9.5px] font-bold text-emerald-600 dark:text-emerald-400">~${formatVND(Math.round(fin1D1 / 360))}/ngày</div>
+            </div>
+          </div>` : `<div class="rounded-xl px-2.5 py-1.5 bg-slate-50 dark:bg-slate-800/40 text-[11px] text-slate-400 text-center">BH 1 Đổi 1: Không áp dụng ở khung này</div>`;
+
+        const bhmrRow = CE_BHMR[cat.bhmrKey][tierIdx];
+        const pctBhmr = state.applyPromo ? (state.promos[cat.promoBhmr] || 0) : 0;
+        const bhmrHtml = bhmrRow ? `
+          <div class="space-y-1">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 px-0.5">Bảo hành mở rộng (BHMR)</div>
+            <div class="grid grid-cols-3 gap-1.5">
+              ${renderMiniCard('1 Năm', '', bhmrRow[0], applyDiscount(bhmrRow[0], state.promos[cat.promoBhmr] || 0), pctBhmr, 12, 'emerald')}
+              ${renderMiniCard('2 Năm', '', bhmrRow[1], applyDiscount(bhmrRow[1], state.promos[cat.promoBhmr] || 0), pctBhmr, 24, 'emerald')}
+              ${renderMiniCard('3 Năm', '', bhmrRow[2], applyDiscount(bhmrRow[2], state.promos[cat.promoBhmr] || 0), pctBhmr, 36, 'emerald')}
+            </div>
+          </div>` : `<div class="rounded-xl px-2.5 py-1.5 bg-slate-50 dark:bg-slate-800/40 text-[11px] text-slate-400 text-center">BH Mở rộng: Không áp dụng ở khung này</div>`;
+
+        container.innerHTML = bar1Doi1 + bhmrHtml;
+        return;
+      }
+
+      const cat = ICT_CATEGORIES.find(c => c.id === state.category) || ICT_CATEGORIES[0];
+      if (cat.special) {
+        const sp = ICT_SPECIAL[cat.id];
+        badgeEl.textContent = 'Gói riêng ' + cat.name;
+        badgeEl.classList.remove('hidden');
+
+        const p1d1 = state.applyPromo ? (state.promos.bh_1doi1 || 0) : 0;
+        const pBhmr = state.applyPromo ? (cat.id === 'ip18_pro' ? (state.promos.ict_bhmr_ip18 || 0) : (state.promos.ict_bhmr_12 || 0)) : 0;
+        const pScrv = state.applyPromo ? (cat.id === 'ip18_pro' ? (state.promos.ict_scrv_ip18 || 0) : (state.promos.ict_scrv_12 || 0)) : 0;
+
+        container.innerHTML = `
+          <div class="grid grid-cols-2 gap-1.5">
+            ${renderMiniCard('BH 1 Đổi 1 (12T)', sp.bh1doi1 ? sp.bh1doi1.note : '', sp.bh1doi1 ? sp.bh1doi1.price : null, sp.bh1doi1 ? applyDiscount(sp.bh1doi1.price, state.promos.bh_1doi1 || 0) : null, p1d1, 12, 'blue')}
+            ${renderMiniCard('BHMR (12T)', sp.bhmr12 ? sp.bhmr12.note : '', sp.bhmr12 ? sp.bhmr12.price : null, sp.bhmr12 ? applyDiscount(sp.bhmr12.price, cat.id === 'ip18_pro' ? state.promos.ict_bhmr_ip18 : state.promos.ict_bhmr_12) : null, pBhmr, 12, 'emerald')}
+            ${renderMiniCard('Rơi vỡ (6T)', '', null, null, 0, 6, 'amber')}
+            ${renderMiniCard('Rơi vỡ (12T)', sp.scrv12 ? sp.scrv12.note : '', sp.scrv12 ? sp.scrv12.price : null, sp.scrv12 ? applyDiscount(sp.scrv12.price, cat.id === 'ip18_pro' ? state.promos.ict_scrv_ip18 : state.promos.ict_scrv_12) : null, pScrv, 12, 'amber')}
+          </div>`;
+        return;
+      }
+
+      if (!price || price <= 0) {
+        badgeEl.classList.add('hidden');
+        container.innerHTML = `<div class="py-5 text-center text-xs font-medium text-slate-400">Chọn mốc giá chẵn hoặc nhập giá máy để xem phí BH.</div>`;
+        return;
+      }
+      const tierIdx = findTierIndex(ICT_TIERS, price);
+      if (tierIdx === -1) {
+        badgeEl.textContent = 'Vượt khung 110Tr';
+        badgeEl.classList.remove('hidden');
+        container.innerHTML = `<div class="py-4 text-center text-xs font-bold text-slate-400">Không có gói cho khung giá này.</div>`;
+        return;
+      }
+
+      badgeEl.textContent = 'Khung ' + ICT_TIERS[tierIdx].label;
+      badgeEl.classList.remove('hidden');
+
+      const v1d1 = ICT_1DOI1[cat.id][tierIdx];
+      const vBhmr = ICT_BHMR[cat.id][tierIdx];
+      const vScrv = ICT_SCRV[cat.id][tierIdx];
+
+      const p1d1 = state.applyPromo ? (state.promos.bh_1doi1 || 0) : 0;
+      const pBhmr = state.applyPromo ? (state.promos.ict_bhmr_12 || 0) : 0;
+      const pS6 = state.applyPromo ? (state.promos.ict_scrv_6 || 0) : 0;
+      const pS12 = state.applyPromo ? (state.promos.ict_scrv_12 || 0) : 0;
+
+      container.innerHTML = `
+        <div class="grid grid-cols-2 gap-1.5">
+          ${renderMiniCard('BH 1 Đổi 1 (12T)', cat.id === 'iphone' ? 'Đồng giá 700k' : 'Đổi mới 12T', v1d1, applyDiscount(v1d1, state.promos.bh_1doi1 || 0), p1d1, 12, 'blue')}
+          ${renderMiniCard('BHMR (12T)', cat.id === 'iphone' ? 'Đồng giá 590k' : 'Gia hạn 12T', vBhmr, applyDiscount(vBhmr, state.promos.ict_bhmr_12 || 0), pBhmr, 12, 'emerald')}
+          ${renderMiniCard('Rơi vỡ (6T)', 'Rơi vỡ, vào nước', vScrv ? vScrv[0] : null, vScrv ? applyDiscount(vScrv[0], state.promos.ict_scrv_6 || 0) : null, pS6, 6, 'amber')}
+          ${renderMiniCard('Rơi vỡ (12T)', 'Trọn 1 năm', vScrv ? vScrv[1] : null, vScrv ? applyDiscount(vScrv[1], state.promos.ict_scrv_12 || 0) : null, pS12, 12, 'amber')}
+        </div>`;
+    }
+
+    function renderLookup() {
+      renderSectorAndCategories();
+      renderResults();
+    }
+
+    // =========================================================================
+    // 5. BẢNG FULL ĐẦY ĐỦ
+    // =========================================================================
+
+    function renderPriceTables() {
+      document.querySelectorAll('.tbl-pill').forEach(btn => {
+        const active = btn.dataset.tbl === state.activeTable;
+        btn.className = 'tbl-pill px-2.5 py-1 rounded-full text-[11px] font-bold border shrink-0 transition ' +
+          (active ? 'bg-navy dark:bg-amber-500 text-white border-navy dark:border-amber-500' : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700');
+      });
+
+      const showP = state.tableShowPromo;
+      const area = document.getElementById('tableRenderArea');
+      let html = '';
+
+      if (state.activeTable === 'ce_1doi1') {
+        const pct = state.promos.bh_1doi1 || 0;
+        html = `<table class="w-full text-[10.5px] text-right border-collapse whitespace-nowrap">
+          <thead>
+            <tr class="bg-navy text-white sticky top-0 z-20">
+              <th class="p-1.5 text-left sticky left-0 bg-navy z-30">Khung</th>
+              <th class="p-1.5">Tivi</th><th class="p-1.5">M.Lạnh</th><th class="p-1.5">Giặt/Sấy</th>
+              <th class="p-1.5">Tủ lạnh</th><th class="p-1.5">Lọc nước</th><th class="p-1.5">Lọc tổng</th>
+              <th class="p-1.5">Nóng lạnh</th><th class="p-1.5">Nước nóng</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+            ${CE_TIERS.map((t, i) => `
+              <tr class="${i % 2 === 0 ? 'bg-white dark:bg-slate-900' : 'bg-slate-50/70 dark:bg-slate-800/50'}">
+                <td class="p-1.5 text-left font-bold sticky left-0 ${i % 2 === 0 ? 'bg-white dark:bg-slate-900' : 'bg-slate-50 dark:bg-slate-800'}">${t.label}</td>
+                <td class="p-1.5">${formatVND(applyDiscountForce(CE_1DOI1.tivi[i], pct, showP))}</td>
+                <td class="p-1.5">${formatVND(applyDiscountForce(CE_1DOI1.may_lanh[i], pct, showP))}</td>
+                <td class="p-1.5">${formatVND(applyDiscountForce(CE_1DOI1.may_giat[i], pct, showP))}</td>
+                <td class="p-1.5">${formatVND(applyDiscountForce(CE_1DOI1.tu_lanh[i], pct, showP))}</td>
+                <td class="p-1.5">${formatVND(applyDiscountForce(CE_1DOI1.loc_nuoc[i], pct, showP))}</td>
+                <td class="p-1.5">${formatVND(applyDiscountForce(CE_1DOI1.loc_tong[i], pct, showP))}</td>
+                <td class="p-1.5">${formatVND(applyDiscountForce(CE_1DOI1.nong_lanh[i], pct, showP))}</td>
+                <td class="p-1.5">${i === 0 ? '≤2Tr:90k | ≤4Tr:135k | ≤5Tr:205k' : formatVND(applyDiscountForce(CE_1DOI1.may_nuoc_nong[i], pct, showP))}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>`;
+      } else if (state.activeTable === 'ce_bhmr') {
+        const pTT = state.promos.ce_bhmr_tivi_tulanh || 0;
+        const pKhac = state.promos.ce_bhmr_khac || 0;
+        const fmt3 = (arr, pct) => arr ? `${formatVND(applyDiscountForce(arr[0], pct, showP))} / ${formatVND(applyDiscountForce(arr[1], pct, showP))} / ${formatVND(applyDiscountForce(arr[2], pct, showP))}` : '-';
+        html = `<table class="w-full text-[10.5px] text-right border-collapse whitespace-nowrap">
+          <thead>
+            <tr class="bg-emerald-700 text-white sticky top-0 z-20">
+              <th class="p-1.5 text-left sticky left-0 bg-emerald-700 z-30">Khung</th>
+              <th class="p-1.5">Tivi (1/2/3N)</th><th class="p-1.5">M.Lạnh, MNN</th>
+              <th class="p-1.5">Giặt, Sấy, RC</th><th class="p-1.5">Tủ lạnh, mát</th><th class="p-1.5">Lọc nước, NL</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+            ${CE_TIERS.map((t, i) => `
+              <tr class="${i % 2 === 0 ? 'bg-white dark:bg-slate-900' : 'bg-slate-50/70 dark:bg-slate-800/50'}">
+                <td class="p-1.5 text-left font-bold sticky left-0 ${i % 2 === 0 ? 'bg-white dark:bg-slate-900' : 'bg-slate-50 dark:bg-slate-800'}">${t.label}</td>
+                <td class="p-1.5">${fmt3(CE_BHMR.tivi[i], pTT)}</td>
+                <td class="p-1.5">${fmt3(CE_BHMR.may_lanh_mnn[i], pKhac)}</td>
+                <td class="p-1.5">${fmt3(CE_BHMR.may_giat[i], pKhac)}</td>
+                <td class="p-1.5">${fmt3(CE_BHMR.tu_lanh[i], pTT)}</td>
+                <td class="p-1.5">${fmt3(CE_BHMR.loc_nuoc[i], pKhac)}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>`;
+      } else if (state.activeTable === 'ict_1doi1' || state.activeTable === 'ict_bhmr') {
+        const isBhmr = state.activeTable === 'ict_bhmr';
+        const data = isBhmr ? ICT_BHMR : ICT_1DOI1;
+        const pct = isBhmr ? (state.promos.ict_bhmr_12 || 0) : (state.promos.bh_1doi1 || 0);
+        const pctIp18 = isBhmr ? (state.promos.ict_bhmr_ip18 || 0) : (state.promos.bh_1doi1 || 0);
+        const ip18Val = isBhmr ? 575000 : 480000;
+        const bg = isBhmr ? 'bg-emerald-700' : 'bg-navy';
+        html = `<table class="w-full text-[10.5px] text-right border-collapse whitespace-nowrap">
+          <thead>
+            <tr class="${bg} text-white sticky top-0 z-20">
+              <th class="p-1.5 text-left sticky left-0 ${bg} z-30">Khung</th>
+              <th class="p-1.5">Android</th><th class="p-1.5">Laptop</th><th class="p-1.5">Tablet</th>
+              <th class="p-1.5">iPhone</th><th class="p-1.5">MacBook</th><th class="p-1.5">iPad</th><th class="p-1.5">Watch</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+            ${ICT_TIERS.map((t, i) => `
+              <tr class="${i % 2 === 0 ? 'bg-white dark:bg-slate-900' : 'bg-slate-50/70 dark:bg-slate-800/50'}">
+                <td class="p-1.5 text-left font-bold sticky left-0 ${i % 2 === 0 ? 'bg-white dark:bg-slate-900' : 'bg-slate-50 dark:bg-slate-800'}">${t.label}</td>
+                <td class="p-1.5">${formatVND(applyDiscountForce(data.android[i], pct, showP))}</td>
+                <td class="p-1.5">${formatVND(applyDiscountForce(data.laptop[i], pct, showP))}</td>
+                <td class="p-1.5">${formatVND(applyDiscountForce(data.tablet[i], pct, showP))}</td>
+                <td class="p-1.5 font-bold text-dmxRed">${formatVND(applyDiscountForce(data.iphone[i], pct, showP))}</td>
+                <td class="p-1.5">${formatVND(applyDiscountForce(data.macbook[i], pct, showP))}</td>
+                <td class="p-1.5">${formatVND(applyDiscountForce(data.ipad[i], pct, showP))}</td>
+                <td class="p-1.5">${formatVND(applyDiscountForce(data.applewatch[i], pct, showP))}</td>
+              </tr>`).join('')}
+            <tr class="bg-amber-50 dark:bg-amber-950/40 font-bold">
+              <td class="p-1.5 text-left text-dmxRed sticky left-0 bg-amber-50 dark:bg-amber-950">iP 18 Pro/PM</td>
+              <td class="p-1.5">-</td><td class="p-1.5">-</td><td class="p-1.5">-</td>
+              <td class="p-1.5 text-dmxRed">${formatVND(applyDiscountForce(ip18Val, pctIp18, showP))}</td>
+              <td class="p-1.5">-</td><td class="p-1.5">-</td><td class="p-1.5">-</td>
+            </tr>
+          </tbody>
+        </table>`;
+      } else {
+        const p6 = state.promos.ict_scrv_6 || 0;
+        const p12 = state.promos.ict_scrv_12 || 0;
+        const pIp18 = state.promos.ict_scrv_ip18 || 0;
+        const fmt2 = (arr) => arr ? `${formatVND(applyDiscountForce(arr[0], p6, showP))} / ${formatVND(applyDiscountForce(arr[1], p12, showP))}` : '-';
+        html = `<table class="w-full text-[10.5px] text-right border-collapse whitespace-nowrap">
+          <thead>
+            <tr class="bg-amber-600 text-white sticky top-0 z-20">
+              <th class="p-1.5 text-left sticky left-0 bg-amber-600 z-30">Khung</th>
+              <th class="p-1.5">Android (6/12T)</th><th class="p-1.5">Laptop</th><th class="p-1.5">Tablet</th>
+              <th class="p-1.5">iPhone</th><th class="p-1.5">MacBook</th><th class="p-1.5">iPad</th><th class="p-1.5">Watch</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+            ${ICT_TIERS.map((t, i) => `
+              <tr class="${i % 2 === 0 ? 'bg-white dark:bg-slate-900' : 'bg-slate-50/70 dark:bg-slate-800/50'}">
+                <td class="p-1.5 text-left font-bold sticky left-0 ${i % 2 === 0 ? 'bg-white dark:bg-slate-900' : 'bg-slate-50 dark:bg-slate-800'}">${t.label}</td>
+                <td class="p-1.5">${fmt2(ICT_SCRV.android[i])}</td>
+                <td class="p-1.5">${fmt2(ICT_SCRV.laptop[i])}</td>
+                <td class="p-1.5">${fmt2(ICT_SCRV.tablet[i])}</td>
+                <td class="p-1.5">${fmt2(ICT_SCRV.iphone[i])}</td>
+                <td class="p-1.5">${fmt2(ICT_SCRV.macbook[i])}</td>
+                <td class="p-1.5">${fmt2(ICT_SCRV.ipad[i])}</td>
+                <td class="p-1.5">${fmt2(ICT_SCRV.applewatch[i])}</td>
+              </tr>`).join('')}
+            <tr class="bg-amber-50 dark:bg-amber-950/40 font-bold">
+              <td class="p-1.5 text-left text-dmxRed sticky left-0 bg-amber-50 dark:bg-amber-950">iP 18 Pro/PM</td>
+              <td class="p-1.5">-</td><td class="p-1.5">-</td><td class="p-1.5">-</td>
+              <td class="p-1.5 text-dmxRed">- / ${formatVND(applyDiscountForce(1775000, pIp18, showP))}</td>
+              <td class="p-1.5">-</td><td class="p-1.5">-</td><td class="p-1.5">-</td>
+            </tr>
+            <tr class="bg-amber-50 dark:bg-amber-950/40 font-bold">
+              <td class="p-1.5 text-left text-dmxRed sticky left-0 bg-amber-50 dark:bg-amber-950">iPhone Duo</td>
+              <td class="p-1.5">-</td><td class="p-1.5">-</td><td class="p-1.5">-</td>
+              <td class="p-1.5 text-dmxRed">- / ${formatVND(applyDiscountForce(3220000, p12, showP))}</td>
+              <td class="p-1.5">-</td><td class="p-1.5">-</td><td class="p-1.5">-</td>
+            </tr>
+          </tbody>
+        </table>`;
+      }
+
+      area.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 6. ĐỒNG BỘ GOOGLE SHEET & ƯU ĐÃI %
+    // =========================================================================
+
+    function renderSyncAndPromo() {
+      document.getElementById('scriptUrlInput').value = state.scriptUrl;
+      document.getElementById('lastSyncInfo').textContent = state.lastSync ? ('Đồng bộ: ' + state.lastSync) : 'Chưa đồng bộ';
+      document.getElementById('syncDot').className = 'w-2 h-2 rounded-full shrink-0 ' + (state.scriptUrl ? 'bg-emerald-500' : 'bg-amber-400');
+
+      document.getElementById('promoSettingsGrid').innerHTML = PROMO_LABELS.map(item => `
+        <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700">
+          <div class="min-w-0">
+            <span class="text-[9px] font-extrabold uppercase text-amber-600 dark:text-amber-400 mr-1">${item.group}</span>
+            <span class="text-[11px] font-bold text-slate-700 dark:text-slate-200">${item.label}</span>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <input type="number" min="0" max="80" data-promo-key="${item.key}" value="${state.promos[item.key] ?? 0}" class="promo-input w-12 text-center font-extrabold text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg py-1 outline-none focus:border-amber-500">
+            <span class="text-[11px] font-bold text-slate-400">%</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function pushToCloud() {
+      if (!state.scriptUrl) {
+        showToast('Vui lòng dán URL Apps Script trước!', 'error');
+        return;
+      }
+      showToast('Đang sao lưu lên Google Sheet...', 'info');
+      try {
+        const res = await fetch(state.scriptUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'sync_push',
+            timestamp: new Date().toISOString(),
+            promos: state.promos,
+            history: []
+          })
+        });
+        const data = await res.json();
+        if (data && data.status === 'ok') {
+          state.lastSync = new Date().toLocaleString('vi-VN');
+          saveLocalState();
+          renderSyncAndPromo();
+          showToast('Đã sao lưu cấu hình lên Google Sheet!');
+        } else {
+          showToast('Lỗi Sheet: ' + (data.message || 'Không rõ'), 'error');
+        }
+      } catch (err) {
+        showToast('Không thể kết nối Apps Script. Kiểm tra URL & quyền Anyone.', 'error');
+      }
+    }
+
+    async function pullFromCloud() {
+      if (!state.scriptUrl) {
+        showToast('Vui lòng dán URL Apps Script trước!', 'error');
+        return;
+      }
+      showToast('Đang tải dữ liệu từ Google Sheet...', 'info');
+      try {
+        const sep = state.scriptUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${state.scriptUrl}${sep}action=sync_pull&_t=${Date.now()}`);
+        const data = await res.json();
+        if (data && data.status === 'ok') {
+          if (data.promos && typeof data.promos === 'object') state.promos = { ...DEFAULT_PROMOS, ...data.promos };
+          state.lastSync = new Date().toLocaleString('vi-VN');
+          saveLocalState();
+          renderLookup();
+          renderPriceTables();
+          renderSyncAndPromo();
+          showToast('Đã đồng bộ cấu hình ưu đãi từ Sheet!');
+        } else {
+          showToast('Sheet chưa có dữ liệu hoặc lỗi.', 'error');
+        }
+      } catch (err) {
+        showToast('Không thể tải từ Apps Script. Kiểm tra lại URL.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 7. INSTALL MODAL LOGIC (ANDROID & IPHONE)
+    // =========================================================================
+
+    function setInstallTab(os) {
+      const isIos = os === 'ios';
+      document.getElementById('guideAndroid').classList.toggle('hidden', isIos);
+      document.getElementById('guideIOS').classList.toggle('hidden', !isIos);
+
+      const btnA = document.getElementById('btnGuideAndroid');
+      const btnI = document.getElementById('btnGuideIOS');
+      const activeCls = 'py-1.5 rounded-lg text-xs font-extrabold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs transition';
+      const inactiveCls = 'py-1.5 rounded-lg text-xs font-bold text-slate-500 transition';
+      btnA.className = isIos ? inactiveCls : activeCls;
+      btnI.className = isIos ? activeCls : inactiveCls;
+    }
+
+    function openInstallModal() {
+      if (deferredInstallPrompt && !isIOSDevice()) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then(choice => {
+          if (choice && choice.outcome === 'accepted') {
+            deferredInstallPrompt = null;
+          }
+        }).catch(() => {
+          setInstallTab('android');
+          document.getElementById('installModal').classList.remove('hidden');
+        });
+        return;
+      }
+      setInstallTab(isIOSDevice() ? 'ios' : 'android');
+      document.getElementById('installModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeInstallModal() {
+      document.getElementById('installModal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 8. EVENTS & INIT
+    // =========================================================================
+
+    function initEvents() {
+      document.getElementById('btnNavLookup').addEventListener('click', () => {
+        state.activeView = 'lookup';
+        renderNavigation();
+      });
+      document.getElementById('btnNavTables').addEventListener('click', () => {
+        state.activeView = 'tables';
+        renderNavigation();
+        renderPriceTables();
+      });
+      document.getElementById('btnNavSync').addEventListener('click', () => {
+        state.activeView = 'sync';
+        renderNavigation();
+        renderSyncAndPromo();
+      });
+
+      document.getElementById('btnInstallApp').addEventListener('click', openInstallModal);
+      document.getElementById('btnCloseInstallModal').addEventListener('click', closeInstallModal);
+      document.getElementById('btnDoneInstallModal').addEventListener('click', closeInstallModal);
+      document.getElementById('btnGuideAndroid').addEventListener('click', () => setInstallTab('android'));
+      document.getElementById('btnGuideIOS').addEventListener('click', () => setInstallTab('ios'));
+      document.getElementById('btnNativeInstall').addEventListener('click', () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          closeInstallModal();
+        }
+      });
+
+      document.getElementById('btnThemeToggle').addEventListener('click', () => {
+        state.darkMode = !state.darkMode;
+        saveLocalState();
+        applyTheme();
+      });
+
+      document.getElementById('btnSectorCE').addEventListener('click', () => {
+        state.sector = 'CE';
+        renderLookup();
+      });
+      document.getElementById('btnSectorICT').addEventListener('click', () => {
+        state.sector = 'ICT';
+        renderLookup();
+      });
+
+      const priceInput = document.getElementById('priceInput');
+      priceInput.value = state.price ? formatNumber(state.price) : '';
+      priceInput.addEventListener('input', (e) => {
+        const val = parsePriceInput(e.target.value);
+        state.price = val;
+        e.target.value = val ? formatNumber(val) : '';
+        renderLookup();
+      });
+
+      document.getElementById('btnClearPrice').addEventListener('click', () => {
+        state.price = 0;
+        priceInput.value = '';
+        renderLookup();
+        priceInput.focus();
+      });
+
+      document.getElementById('togglePromo').addEventListener('change', (e) => {
+        state.applyPromo = e.target.checked;
+        renderResults();
+      });
+
+      document.querySelectorAll('.tbl-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTable = btn.dataset.tbl;
+          renderPriceTables();
+        });
+      });
+      document.getElementById('toggleTablePromo').addEventListener('change', (e) => {
+        state.tableShowPromo = e.target.checked;
+        renderPriceTables();
+      });
+
+      document.getElementById('btnSaveUrl').addEventListener('click', () => {
+        state.scriptUrl = document.getElementById('scriptUrlInput').value.trim();
+        saveLocalState();
+        renderSyncAndPromo();
+        showToast('Đã lưu URL Apps Script!');
+      });
+
+      document.getElementById('btnPushCloud').addEventListener('click', pushToCloud);
+      document.getElementById('btnPullCloud').addEventListener('click', pullFromCloud);
+
+      document.getElementById('btnSavePromos').addEventListener('click', () => {
+        document.querySelectorAll('.promo-input').forEach(inp => {
+          state.promos[inp.dataset.promoKey] = Math.max(0, Math.min(80, parseInt(inp.value, 10) || 0));
+        });
+        saveLocalState();
+        renderLookup();
+        renderPriceTables();
+        showToast('Đã lưu % ưu đãi!');
+      });
+
+      document.getElementById('btnResetPromos').addEventListener('click', () => {
+        state.promos = { ...DEFAULT_PROMOS };
+        saveLocalState();
+        renderSyncAndPromo();
+        renderLookup();
+        renderPriceTables();
+        showToast('Đã khôi phục mặc định!');
+      });
+
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), promos: state.promos }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'backup_baohiem_tho_dmx.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Đã xuất file JSON!');
+      });
+
+      document.getElementById('inputImportJson').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (parsed.promos) state.promos = { ...DEFAULT_PROMOS, ...parsed.promos };
+            saveLocalState();
+            renderLookup();
+            renderPriceTables();
+            renderSyncAndPromo();
+            showToast('Đã nhập cấu hình từ JSON!');
+          } catch (err) {
+            showToast('File JSON không hợp lệ!', 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+    }
+
+    // Boot
+    initPwaIconAndManifest();
+    loadLocalState();
+    applyTheme();
+    initEvents();
+    renderNavigation();
+    renderLookup();
+    renderSyncAndPromo();
+    lucide.createIcons();
+  </script>
+</body>
+</html>
