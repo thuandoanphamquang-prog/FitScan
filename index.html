@@ -816,9 +816,10 @@
     selectedDiet: 'balanced_vn'
   };
 
+  const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby5AiBFLnCTZEI3-w2P1GYCxYlossODxngAdzy4Kyrg2Bp2lfqR2Wkr0c10KGXXkuEfDQ/exec';
   const DEFAULT_GLOBAL_SETTINGS = {
-    appsScriptUrl: '',
-    autoSync: false,
+    appsScriptUrl: DEFAULT_APPS_SCRIPT_URL,
+    autoSync: true,
     lastSyncAt: null
   };
 
@@ -937,7 +938,7 @@
           return {
             version: 2,
             activeUserId,
-            globalSettings: Object.assign({}, DEFAULT_GLOBAL_SETTINGS, parsed.globalSettings || {}),
+            globalSettings: Object.assign({}, DEFAULT_GLOBAL_SETTINGS, parsed.globalSettings || {}, { appsScriptUrl: (parsed.globalSettings && parsed.globalSettings.appsScriptUrl) ? parsed.globalSettings.appsScriptUrl : DEFAULT_APPS_SCRIPT_URL }),
             users
           };
         }
@@ -949,7 +950,7 @@
             version: 2,
             activeUserId: 'user_thuan',
             globalSettings: {
-              appsScriptUrl: oldSettings.appsScriptUrl || '',
+              appsScriptUrl: oldSettings.appsScriptUrl || DEFAULT_APPS_SCRIPT_URL,
               autoSync: !!oldSettings.autoSync,
               lastSyncAt: oldSettings.lastSyncAt || null
             },
@@ -2237,7 +2238,7 @@
           appData = {
             version: 2,
             activeUserId: users.some(u => u.id === parsed.activeUserId) ? parsed.activeUserId : users[0].id,
-            globalSettings: Object.assign({}, DEFAULT_GLOBAL_SETTINGS, parsed.globalSettings || {}),
+            globalSettings: Object.assign({}, DEFAULT_GLOBAL_SETTINGS, parsed.globalSettings || {}, { appsScriptUrl: (parsed.globalSettings && parsed.globalSettings.appsScriptUrl) ? parsed.globalSettings.appsScriptUrl : DEFAULT_APPS_SCRIPT_URL }),
             users
           };
         } else if (parsed && Array.isArray(parsed.records)) {
@@ -2247,7 +2248,7 @@
             version: 2,
             activeUserId: 'user_thuan',
             globalSettings: Object.assign({}, DEFAULT_GLOBAL_SETTINGS, {
-              appsScriptUrl: oldSettings.appsScriptUrl || '',
+              appsScriptUrl: oldSettings.appsScriptUrl || DEFAULT_APPS_SCRIPT_URL,
               autoSync: !!oldSettings.autoSync
             }),
             users: [{
