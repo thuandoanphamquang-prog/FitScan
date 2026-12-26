@@ -255,20 +255,14 @@
         </button>
       </nav>
 
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="themeToggleBtn" title="Đổi giao diện Sáng / Tối" class="w-10 h-10 sm:w-9 sm:h-9 flex items-center justify-center rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 transition active:scale-95">
-          <i data-lucide="moon" id="themeToggleIcon" class="w-4 h-4"></i>
-        </button>
+      <div class="flex items-center gap-2 shrink-0">
         <button id="openUserModalBtn" title="Chọn / Quản lý người dùng" class="flex items-center gap-1.5 pl-1.5 pr-2.5 min-h-[40px] sm:min-h-[36px] rounded-xl bg-slate-100 hover:bg-brand-50 border border-slate-200 hover:border-brand-200 text-slate-800 transition max-w-[145px] sm:max-w-[185px] active:scale-95">
           <span id="headerUserAvatar" class="w-6 h-6 rounded-lg bg-brand-700 text-white text-[11px] font-bold flex items-center justify-center shrink-0">T</span>
           <span id="headerUserName" class="text-xs font-semibold truncate">Thuận</span>
           <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
         </button>
-        <button id="quickSyncBtn" title="Đồng bộ ngay" class="w-10 h-10 sm:w-9 sm:h-9 flex items-center justify-center rounded-xl bg-brand-50 text-brand-700 hover:bg-brand-100 transition active:scale-95">
-          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-        </button>
-        <button id="lockAppBtn" title="Đổi người dùng (về màn hình chọn hồ sơ)" class="w-10 h-10 sm:w-9 sm:h-9 flex items-center justify-center rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 transition active:scale-95">
-          <i data-lucide="log-out" class="w-4 h-4"></i>
+        <button id="openSettingsSheetBtn" title="Cài đặt & Đồng bộ" class="w-10 h-10 sm:w-9 sm:h-9 flex items-center justify-center rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition active:scale-95">
+          <i data-lucide="settings" class="w-4 h-4"></i>
         </button>
       </div>
     </div>
@@ -394,28 +388,33 @@
         <div id="scanCompareGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs"></div>
       </div>
 
-      <!-- Upgrade #1: Daily Checklist Ring & Streak -->
-      <div class="glass-card p-4 sm:p-5 flex items-center justify-between gap-4">
-        <div class="flex items-center gap-3.5 min-w-0">
-          <div class="relative w-16 h-16 shrink-0">
-            <svg class="w-16 h-16 -rotate-90" viewBox="0 0 64 64">
-              <circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" class="text-slate-200" stroke-width="6"></circle>
-              <circle id="dailyRingCircle" cx="32" cy="32" r="26" fill="none" stroke="#0d9488" stroke-width="6" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36" class="transition-all duration-500"></circle>
-            </svg>
-            <div class="absolute inset-0 flex items-center justify-center text-sm font-extrabold text-slate-900" id="dailyRingPct">0%</div>
-          </div>
-          <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <h2 class="text-sm sm:text-base font-bold text-slate-900">Hoàn thành hôm nay</h2>
-              <span id="streakBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">🔥 0 ngày</span>
+      <!-- Upgrade #1 & #4: Daily Checklist Ring + 1-Tap Water Controls -->
+      <div class="glass-card p-4 sm:p-5 space-y-3.5">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="relative w-16 h-16 shrink-0">
+              <svg class="w-16 h-16 -rotate-90" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" class="text-slate-200" stroke-width="6"></circle>
+                <circle id="dailyRingCircle" cx="32" cy="32" r="26" fill="none" stroke="#0d9488" stroke-width="6" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36" class="transition-all duration-500"></circle>
+              </svg>
+              <div class="absolute inset-0 flex items-center justify-center text-sm font-extrabold text-slate-900" id="dailyRingPct">0%</div>
             </div>
-            <p id="dailyChecklistSummary" class="text-xs text-slate-500 mt-0.5">Bữa ăn 0/4 · Tập luyện: chưa tick · Nước 0%</p>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <h2 class="text-sm sm:text-base font-bold text-slate-900">Hoàn thành hôm nay</h2>
+                <span id="streakBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">🔥 0 ngày</span>
+              </div>
+              <p id="dailyChecklistSummary" class="text-xs text-slate-500 mt-0.5">Bữa ăn 0/4 · Tập luyện: chưa tick · Nước 0%</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="waterMinusOneBtn" title="Trừ 1 ly nước" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition active:scale-95">−1</button>
+            <button type="button" id="waterPlusOneBtn" class="px-3 h-9 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs shadow-sm transition active:scale-95 whitespace-nowrap">+250ml</button>
           </div>
         </div>
-        <div class="flex flex-col sm:flex-row gap-1.5 shrink-0">
-          <button type="button" data-goto="diet" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-[11px] font-bold transition">Tick ăn</button>
-          <button type="button" data-goto="workout" class="px-3 py-1.5 rounded-xl bg-brand-50 text-brand-700 hover:bg-brand-100 text-[11px] font-bold transition">Tick tập</button>
-        </div>
+
+        <!-- Upgrade #2: Smart "Hôm nay làm gì" inline actions -->
+        <div class="pt-3 border-t border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs" id="todaySmartActions"></div>
       </div>
 
       <!-- Daily Water Tracker (Interactive) -->
@@ -465,32 +464,45 @@
       </div>
 
       <!-- Detailed Body Metrics Breakdown & "Why" Explanations -->
-      <div class="glass-card p-4 sm:p-5">
-        <div class="flex items-center justify-between gap-2 mb-4">
+      <div class="glass-card p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
           <div>
-            <h2 class="text-base font-bold text-slate-900">Phân tích chỉ số &amp; Giải thích chuyên sâu</h2>
-            <p class="text-xs text-slate-500">Hiểu đúng từng con số để biết vì sao bạn cần tập và ăn theo hướng đó</p>
+            <h2 class="text-base font-bold text-slate-900">Phân tích chỉ số ưu tiên</h2>
+            <p class="text-xs text-slate-500">Tập trung 3 chỉ số quan trọng nhất trước — bấm xem thêm nếu cần</p>
           </div>
         </div>
-        <div id="insightsList" class="space-y-3"></div>
+        <div id="insightsList" class="space-y-2.5"></div>
+        <button type="button" id="toggleMoreInsightsBtn" class="hidden w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"></button>
       </div>
 
-      <!-- Complete Metrics Grid -->
-      <div class="glass-card p-4 sm:p-5">
-        <h2 class="text-base font-bold text-slate-900 mb-3">Toàn bộ chỉ số lần đo gần nhất</h2>
-        <div id="allMetricsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
-      </div>
+      <!-- Complete Metrics Grid (Collapsible Accordion) -->
+      <details class="glass-card p-4 sm:p-5 group">
+        <summary class="flex items-center justify-between gap-2 cursor-pointer list-none font-bold text-sm sm:text-base text-slate-900">
+          <span>Xem toàn bộ 19 chỉ số lần đo gần nhất</span>
+          <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180"></i>
+        </summary>
+        <div id="allMetricsGrid" class="mt-3.5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
+      </details>
     </section>
 
     <!-- TAB 2: SCAN / INPUT -->
-    <section id="tab-scan" class="tab-panel hidden fade-in space-y-5">
+    <section id="tab-scan" class="tab-panel hidden fade-in space-y-4 sm:space-y-5">
+      <!-- Upgrade #5: Quick 1-Number Daily Weight Log -->
+      <form id="quickWeightForm" class="glass-card p-4 sm:p-5 flex flex-wrap items-end gap-3 border-brand-200 bg-gradient-to-br from-brand-50/40 to-white">
+        <div class="flex-1 min-w-[140px]">
+          <label class="block text-xs font-bold text-slate-800 mb-1">⚡ Ghi nhanh cân nặng hôm nay (kg)</label>
+          <input type="number" step="0.01" id="quickWeightInput" required placeholder="VD: 78.6" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-base font-extrabold bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+        </div>
+        <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold shadow-sm transition active:scale-95 min-h-[44px]">Lưu nhanh</button>
+      </form>
+
       <div class="glass-card p-5 space-y-4">
         <div>
           <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
             <i data-lucide="scan-line" class="w-5 h-5 text-brand-600"></i> Nhập từ ảnh cân đo sức khỏe
           </h2>
           <p class="text-xs sm:text-sm text-slate-500 mt-1">
-            Tải ảnh chụp màn hình từ ứng dụng cân điện tử của bạn. Ứng dụng hỗ trợ <strong>quét OCR tự động ngay trên máy</strong>, dán nhanh văn bản từ AI, hoặc chỉnh tay từng số rồi lưu vào lịch sử.
+            Chọn ảnh dài để app <strong>tự cắt lớp nét cao &amp; quét OCR</strong>, hoặc dùng <strong>cầu nối Gemini</strong> (1 chạm copy câu lệnh → gửi ảnh cho Gemini → dán lại chính xác gần như 100%).
           </p>
         </div>
 
@@ -500,48 +512,69 @@
             <input type="file" id="scaleImageInput" accept="image/*" class="hidden">
             <div id="imagePreviewWrap" class="hidden w-full">
               <img id="scaleImagePreview" src="" alt="Ảnh cân đo" class="max-h-72 mx-auto rounded-xl shadow-sm object-contain border border-slate-200 bg-white">
+              <p id="imageDimHint" class="text-[11px] text-slate-500 mt-1.5"></p>
             </div>
             <div id="uploadPlaceholder" class="space-y-2 py-4">
               <div class="w-12 h-12 mx-auto rounded-2xl bg-brand-100 text-brand-700 flex items-center justify-center">
                 <i data-lucide="image-plus" class="w-6 h-6"></i>
               </div>
               <p class="text-sm font-semibold text-slate-800">Chọn ảnh chụp cân đo sức khỏe</p>
-              <p class="text-xs text-slate-500">Hỗ trợ ảnh dài (scroll screenshot) JPG, PNG, WebP</p>
+              <p class="text-xs text-slate-500">Tự động cắt dải chồng mí &amp; tăng nét cho ảnh dài (scroll screenshot)</p>
             </div>
             <div class="flex flex-wrap justify-center gap-2 w-full">
-              <button id="pickImageBtn" class="px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+              <button type="button" id="pickImageBtn" class="px-4 py-2.5 min-h-[44px] rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 active:scale-95">
                 <i data-lucide="upload" class="w-4 h-4"></i> Chọn ảnh
               </button>
-              <button id="runOcrBtn" disabled class="px-4 py-2 rounded-xl bg-slate-900 disabled:bg-slate-300 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
-                <i data-lucide="cpu" class="w-4 h-4"></i> Quét chữ tự động (OCR)
+              <button type="button" id="runOcrBtn" disabled class="px-4 py-2.5 min-h-[44px] rounded-xl bg-slate-900 disabled:bg-slate-300 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 active:scale-95">
+                <i data-lucide="cpu" class="w-4 h-4"></i> Quét OCR nâng cao
               </button>
             </div>
             <div id="ocrStatus" class="hidden w-full text-left bg-white border border-slate-200 rounded-xl p-3 space-y-1.5">
-              <div class="flex items-center justify-between text-xs font-medium text-slate-700">
-                <span id="ocrStatusText">Đang tải bộ nhận diện...</span>
-                <span id="ocrPercent">0%</span>
+              <div class="flex items-center justify-between text-xs font-medium text-slate-700 gap-2">
+                <span id="ocrStatusText" class="truncate">Đang tải bộ nhận diện...</span>
+                <span id="ocrPercent" class="shrink-0 font-bold text-brand-700">0%</span>
               </div>
               <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                <div id="ocrProgressBar" class="h-full bg-brand-600 transition-all" style="width: 0%"></div>
+                <div id="ocrProgressBar" class="h-full bg-brand-600 transition-all duration-200" style="width: 0%"></div>
               </div>
             </div>
           </div>
 
-          <!-- Smart Paste Box -->
+          <!-- Smart Paste Box + Gemini Bridge -->
           <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col justify-between gap-3">
-            <div>
-              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-                <i data-lucide="clipboard-paste" class="w-4 h-4 text-teal-600"></i> Dán nhanh văn bản / kết quả AI
-              </h3>
-              <p class="text-xs text-slate-500 mt-1">
-                Nếu ảnh chụp dài làm OCR đọc sót số, bạn có thể copy đoạn chỉ số từ màn hình hoặc từ Gemini dán vào đây — app tự tách từng con số!
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                  <i data-lucide="sparkles" class="w-4 h-4 text-teal-600"></i> Đọc chuẩn bằng Gemini / Dán nhanh
+                </h3>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">Khuyên dùng</span>
+              </div>
+              <p class="text-[11px] sm:text-xs text-slate-500">
+                1. Bấm <strong>Copy câu lệnh</strong> → 2. Gửi kèm ảnh cho Gemini → 3. Bấm <strong>Dán &amp; tự điền</strong> để lấy đủ 19 chỉ số cực chuẩn.
               </p>
-              <textarea id="smartPasteInput" rows="7" placeholder="Ví dụ:&#10;Cân nặng: 78.4 kg&#10;BMI: 27.4&#10;Tỷ lệ mỡ: 26.2%&#10;Lượng nước: 53.5%&#10;Mỡ nội tạng: 12.5&#10;BMR: 1655&#10;Tuổi trao đổi chất: 36" class="mt-2.5 w-full rounded-xl border border-slate-300 p-3 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="copyAiPromptBtn" class="px-3 py-2.5 min-h-[42px] rounded-xl bg-white hover:bg-brand-50 border border-slate-300 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95">
+                  <i data-lucide="copy" class="w-3.5 h-3.5 text-brand-600"></i> Copy câu lệnh
+                </button>
+                <button type="button" id="quickClipboardPasteBtn" class="px-3 py-2.5 min-h-[42px] rounded-xl bg-brand-50 hover:bg-brand-100 border border-brand-200 text-brand-800 text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95">
+                  <i data-lucide="clipboard-paste" class="w-3.5 h-3.5 text-brand-700"></i> Dán &amp; tự điền
+                </button>
+              </div>
+              <textarea id="smartPasteInput" rows="6" placeholder="Dán kết quả từ Gemini (hoặc văn bản bất kỳ / JSON) vào đây:&#10;Cân nặng: 78.4 kg&#10;BMI: 27.4&#10;Tỷ lệ mỡ: 26.2%&#10;Lượng nước: 53.5%&#10;Mỡ nội tạng: 12.5&#10;BMR: 1655" class="w-full rounded-xl border border-slate-300 p-3 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
             </div>
-            <button id="parsePasteBtn" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
+            <button type="button" id="parsePasteBtn" class="w-full py-2.5 min-h-[44px] rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 active:scale-95">
               <i data-lucide="wand-2" class="w-4 h-4"></i> Tách số &amp; điền vào biểu mẫu
             </button>
           </div>
+        </div>
+
+        <!-- Compact parsed preview summary -->
+        <div id="ocrParsedPreview" class="hidden rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <p id="ocrParsedSummary" class="text-xs font-bold text-emerald-900"></p>
+            <button type="button" id="clearParsedPreviewBtn" class="text-[11px] font-semibold text-emerald-700 hover:underline">Ẩn</button>
+          </div>
+          <div id="ocrParsedPills" class="flex flex-wrap gap-1.5"></div>
         </div>
       </div>
 
@@ -566,6 +599,13 @@
             <label class="block font-semibold text-slate-700 mb-1">Cân nặng (kg) *</label>
             <input type="number" step="0.01" id="fWeight" required class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
           </div>
+        </div>
+        <details id="metricsExtraDetails" class="rounded-xl bg-slate-50 border border-slate-200 p-3 group">
+          <summary class="cursor-pointer list-none flex items-center justify-between text-xs font-bold text-slate-700">
+            <span>Xem / sửa thêm 18 chỉ số chi tiết (BMI, mỡ, cơ, nước, BMR...)</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180"></i>
+          </summary>
+          <div class="mt-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 text-xs">
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Chiều cao (cm)</label>
             <input type="number" step="0.1" id="fHeight" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
@@ -638,7 +678,8 @@
             <label class="block font-semibold text-slate-700 mb-1">LBM (kg)</label>
             <input type="number" step="0.01" id="fLbm" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
           </div>
-        </div>
+          </div>
+        </details>
 
         <div class="space-y-1 text-xs">
           <label class="block font-semibold text-slate-700">Ghi chú (tùy chọn)</label>
@@ -829,7 +870,7 @@
   </main>
 
   <!-- Mobile Bottom Navigation -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/90 frosted-bar border-t border-slate-200/90 px-1.5 pt-1.5 safe-bottom-bar grid grid-cols-6 gap-0.5 text-[10px] font-semibold text-slate-500 shadow-[0_-4px_16px_rgba(15,23,42,0.04)]" id="mobileNav">
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/90 frosted-bar border-t border-slate-200/90 px-1.5 pt-1.5 safe-bottom-bar grid grid-cols-5 gap-1 text-[11px] font-semibold text-slate-500 shadow-[0_-4px_16px_rgba(15,23,42,0.04)]" id="mobileNav">
     <button data-tab="overview" class="nav-item active flex flex-col items-center justify-center gap-0.5 min-h-[52px] rounded-xl active:bg-slate-100/80 transition">
       <span class="nav-icon-wrap px-2.5 py-1 rounded-full transition"><i data-lucide="layout-dashboard" class="w-4 h-4"></i></span>
       <span>Tổng quan</span>
@@ -850,10 +891,7 @@
       <span class="nav-icon-wrap px-2.5 py-1 rounded-full transition"><i data-lucide="trending-down" class="w-4 h-4"></i></span>
       <span>Lịch sử</span>
     </button>
-    <button data-tab="sync" class="nav-item flex flex-col items-center justify-center gap-0.5 min-h-[52px] rounded-xl active:bg-slate-100/80 transition">
-      <span class="nav-icon-wrap px-2.5 py-1 rounded-full transition"><i data-lucide="cloud" class="w-4 h-4"></i></span>
-      <span>Đồng bộ</span>
-    </button>
+
   </nav>
 
   <!-- Multi-User Management Modal -->
@@ -1050,6 +1088,33 @@
       </div>
       <input type="text" id="gSearchInput" placeholder="Tìm bài tập, món ăn, thuật ngữ (VD: squat, ức gà, hiit)..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none shrink-0">
       <div id="gSearchResults" class="space-y-2 overflow-y-auto scroll-touch pr-0.5 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Upgrade #6: Compact Settings Bottom Sheet (consolidates Theme, Sync, Switch Profile) -->
+  <div id="settingsSheetModal" class="fixed inset-0 z-40 hidden bg-slate-900/50 frosted-bar flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div style="padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));" class="bg-white rounded-t-3xl sm:rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-2.5">
+      <div class="flex items-center justify-between mb-1">
+        <h3 class="text-base font-bold text-slate-900">Cài đặt nhanh</h3>
+        <button type="button" id="closeSettingsSheetBtn" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <button type="button" id="themeToggleBtn" class="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-slate-50 hover:bg-slate-100 text-slate-800 text-sm font-semibold transition">
+        <span class="flex items-center gap-2.5"><i data-lucide="moon" id="themeToggleIcon" class="w-4 h-4 text-brand-600"></i> Giao diện Sáng / Tối (OLED)</span>
+        <span id="themeToggleStateText" class="text-xs font-bold text-slate-500">Sáng</span>
+      </button>
+      <button type="button" id="quickSyncBtn" class="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-slate-50 hover:bg-slate-100 text-slate-800 text-sm font-semibold transition">
+        <span class="flex items-center gap-2.5"><i data-lucide="refresh-cw" class="w-4 h-4 text-sky-600"></i> Đồng bộ nhanh Google Sheets</span>
+        <span class="text-xs text-slate-400">Ngay →</span>
+      </button>
+      <button type="button" id="openSyncTabBtn" class="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-slate-50 hover:bg-slate-100 text-slate-800 text-sm font-semibold transition">
+        <span class="flex items-center gap-2.5"><i data-lucide="cloud" class="w-4 h-4 text-emerald-600"></i> Cài đặt Đồng bộ &amp; Sao lưu JSON</span>
+        <span class="text-xs text-slate-400">Mở →</span>
+      </button>
+      <button type="button" id="lockAppBtn" class="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-slate-50 hover:bg-rose-50 text-slate-800 hover:text-rose-700 text-sm font-semibold transition">
+        <span class="flex items-center gap-2.5"><i data-lucide="log-out" class="w-4 h-4 text-rose-500"></i> Đổi người dùng (về màn hình chọn hồ sơ)</span>
+      </button>
     </div>
   </div>
 
@@ -1860,9 +1925,19 @@
     document.getElementById('activeDietWhy').textContent = activeD.why;
     document.getElementById('activeDietMacro').textContent = activeD.macros;
 
-    // Insights list
+    // Insights list (show top 3 priority by default to keep Overview compact)
     const insights = buildInsights(rec, plan);
-    document.getElementById('insightsList').innerHTML = insights.map(item => `
+    const visibleInsights = showAllInsights ? insights : insights.slice(0, 3);
+    const toggleInsBtn = document.getElementById('toggleMoreInsightsBtn');
+    if (toggleInsBtn) {
+      if (insights.length > 3) {
+        toggleInsBtn.classList.remove('hidden');
+        toggleInsBtn.textContent = showAllInsights ? 'Thu gọn bớt' : `Xem thêm ${insights.length - 3} phân tích khác`;
+      } else {
+        toggleInsBtn.classList.add('hidden');
+      }
+    }
+    document.getElementById('insightsList').innerHTML = visibleInsights.map(item => `
       <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 sm:p-4 space-y-1.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 font-bold text-sm text-slate-900">
@@ -1921,14 +1996,17 @@
             <strong class="text-brand-800">Vì sao phù hợp với bạn:</strong> ${linkifyGlossary(p.why)}
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-            ${p.schedule.map((s, idx) => {
+            ${p.schedule.map((s, idx) => ({ s, idx, isToday: isScheduleItemToday(s.day) }))
+              .sort((a, b) => (b.isToday ? 1 : 0) - (a.isToday ? 1 : 0))
+              .map(({ s, idx, isToday }) => {
               const sw = getSwap('workout', p.id + '_' + idx);
               return `
-              <button type="button" data-open-wswap="${p.id}|${idx}" class="text-left rounded-xl ${sw ? 'bg-brand-50 border-brand-300' : 'bg-slate-50 border-slate-200/80 hover:border-brand-300 hover:bg-brand-50/40'} border px-3 py-2.5 transition active:scale-[0.99] w-full">
+              <button type="button" data-open-wswap="${p.id}|${idx}" class="text-left rounded-xl ${isToday ? 'bg-brand-50 border-brand-600 ring-2 ring-brand-200/70' : (sw ? 'bg-brand-50/70 border-brand-300' : 'bg-slate-50 border-slate-200/80 hover:border-brand-300 hover:bg-brand-50/40')} border px-3 py-2.5 transition active:scale-[0.99] w-full">
                 <div class="flex items-start justify-between gap-2">
                   <div class="flex items-start gap-2 min-w-0">
                     <span role="checkbox" aria-checked="${isDayWorkoutDone(p.id, idx)}" data-check-workout="${p.id}|${idx}" class="mt-0.5 w-5 h-5 rounded-md border-2 shrink-0 flex items-center justify-center text-[11px] font-bold transition ${isDayWorkoutDone(p.id, idx) ? 'bg-brand-700 border-brand-700 text-white' : 'bg-white border-slate-300 text-transparent'}">✓</span>
                     <div class="min-w-0 ${isDayWorkoutDone(p.id, idx) ? 'line-through opacity-70' : ''}">
+                      ${isToday ? '<span class="inline-block mr-1.5 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-brand-700 text-white">Hôm nay</span>' : ''}
                       <span class="font-bold text-slate-900">${s.day}:</span>
                       <span class="text-slate-600">${linkifyGlossary(s.task)}</span>
                     </div>
@@ -2025,7 +2103,7 @@
 
     // Upgrade #1 & #2: Render hero progress bar, 2-scan compare, and daily ring/streak
     renderProgressAndCompare(rec, prev, plan);
-    renderDailyRing(plan, activeD);
+    renderDailyRing(plan, activeD, activeW);
 
     // History table
     renderHistory();
@@ -2193,95 +2271,349 @@
     document.getElementById('fNote').value = rec.note ?? '';
   }
 
-  function parseMetricsFromText(text) {
-    const clean = text.replace(/,/g, '.');
-    const findNum = (patterns) => {
-      for (const re of patterns) {
-        const m = clean.match(re);
-        if (m && m[1]) {
-          const val = parseFloat(m[1]);
-          if (!Number.isNaN(val)) return val;
+  const AI_OCR_PROMPT = `Hãy đọc ảnh chụp màn hình cân đo sức khỏe đính kèm và trích xuất ĐÚNG các chỉ số bên dưới.
+Chỉ trả về đúng danh sách dòng "Tên: giá trị" (dùng dấu chấm . cho số thập phân, bỏ qua chỉ số không có trong ảnh, không giải thích thêm):
+
+Ngày đo: YYYY-MM-DD
+Cân nặng (kg):
+Chiều cao (cm):
+Tuổi thực tế:
+BMI:
+Tỷ lệ mỡ (%):
+Trọng lượng mỡ (kg):
+Tỷ lệ cơ bắp gắn với xương (%):
+Trọng lượng cơ bắp gắn với xương (kg):
+Lượng cơ (%):
+Trọng lượng cơ bắp (kg):
+Lượng nước (%):
+Trọng lượng của nước (kg):
+Lượng mỡ nội tạng:
+Lượng xương (kg):
+BMR:
+Chất đạm (%):
+Béo phì (%):
+Tuổi trao đổi chất:
+LBM (kg):`;
+
+  const METRIC_LABELS_SHORT = {
+    date: 'Ngày đo', weight: 'Cân nặng', height: 'Chiều cao', age: 'Tuổi',
+    bmi: 'BMI', fatPct: 'Tỷ lệ mỡ', fatKg: 'Trọng lượng mỡ', smmPct: 'Cơ xương %',
+    smmKg: 'Cơ xương kg', musclePct: 'Lượng cơ %', muscleKg: 'Trọng lượng cơ',
+    waterPct: 'Lượng nước %', waterKg: 'Trọng lượng nước', visceral: 'Mỡ nội tạng',
+    bone: 'Xương', bmr: 'BMR', proteinPct: 'Chất đạm', obesityPct: 'Béo phì %',
+    metabolicAge: 'Tuổi trao đổi chất', lbm: 'LBM'
+  };
+
+  const METRIC_UNITS_SHORT = {
+    weight: ' kg', height: ' cm', fatPct: '%', fatKg: ' kg', smmPct: '%', smmKg: ' kg',
+    musclePct: '%', muscleKg: ' kg', waterPct: '%', waterKg: ' kg', bone: ' kg',
+    bmr: ' kcal', proteinPct: '%', obesityPct: '%', lbm: ' kg'
+  };
+
+  function stripVnAccents(str) {
+    return String(str || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/Đ/g, 'D');
+  }
+
+  function normalizeOcrText(text) {
+    let s = stripVnAccents(text || '');
+    s = s.replace(/\r/g, '\n');
+    // Normalize decimal commas & stray spaces around decimal points
+    s = s.replace(/(\d)\s*,\s*(\d)/g, '$1.$2');
+    s = s.replace(/(\d)\s+\.\s+(\d)/g, '$1.$2');
+    s = s.replace(/(\d)\s*\.\s+(\d)/g, '$1.$2');
+    // Fix frequent OCR mistakes right next to digits (e.g., 7O.2 -> 70.2, 2l.4 -> 21.4)
+    s = s.replace(/(?<=\d)[Oo](?=[\d.%\s]|$)/g, '0');
+    s = s.replace(/(?<=^|[\s:\(])[Oo](?=\.\d|\d)/g, '0');
+    s = s.replace(/(?<=\d)[Il|](?=[\d.%\s]|$)/g, '1');
+    s = s.replace(/(?<=\d)\.(?=[Il|])/g, '.');
+    return s;
+  }
+
+  function stripStatusNoise(line) {
+    return line
+      .replace(/\b(?:rat cao|cap do\s*\d*|beo phi|tieu chuan|thua can|tuyet voi|binh thuong|ly tuong|thieu|thap|cao|nhe|tang|giam|muc trung binh)\b/gi, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function parseMetricsFromText(rawText) {
+    const result = {};
+    const trimmed = String(rawText || '').trim();
+    if (!trimmed) return result;
+
+    // 1) Support JSON pasted from Gemini / AI (including inside ```json ... ``` fences)
+    const jsonCandidate = trimmed.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+    if (jsonCandidate.startsWith('{') && jsonCandidate.endsWith('}')) {
+      try {
+        const obj = JSON.parse(jsonCandidate);
+        const keyMap = {
+          date: ['date', 'ngay', 'ngayDo'],
+          weight: ['weight', 'canNang', 'weightKg'],
+          height: ['height', 'chieuCao', 'heightCm'],
+          age: ['age', 'tuoi', 'actualAge'],
+          bmi: ['bmi'],
+          fatPct: ['fatPct', 'bodyFat', 'tyLeMo'],
+          fatKg: ['fatKg', 'fatMass', 'trongLuongMo'],
+          smmPct: ['smmPct', 'skeletalMusclePct', 'coXuongPct'],
+          smmKg: ['smmKg', 'skeletalMuscleKg', 'coXuongKg'],
+          musclePct: ['musclePct', 'muscleRate', 'luongCoPct'],
+          muscleKg: ['muscleKg', 'muscleMass', 'trongLuongCo'],
+          waterPct: ['waterPct', 'bodyWater', 'luongNuocPct'],
+          waterKg: ['waterKg', 'trongLuongNuoc'],
+          visceral: ['visceral', 'visceralFat', 'moNoiTang'],
+          bone: ['bone', 'boneMass', 'luongXuong'],
+          bmr: ['bmr'],
+          proteinPct: ['proteinPct', 'protein', 'chatDam'],
+          obesityPct: ['obesityPct', 'obesity', 'beoPhiPct'],
+          metabolicAge: ['metabolicAge', 'tuoiTraoDoiChat'],
+          lbm: ['lbm', 'leanBodyMass']
+        };
+        const lowerObj = {};
+        Object.keys(obj).forEach(k => { lowerObj[k.toLowerCase()] = obj[k]; });
+        Object.keys(keyMap).forEach(dest => {
+          for (const alias of keyMap[dest]) {
+            const v = lowerObj[alias.toLowerCase()];
+            if (v !== undefined && v !== null && v !== '') {
+              if (dest === 'date') {
+                const dm = String(v).match(/(20\d{2})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+                if (dm) result.date = `${dm[1]}-${String(dm[2]).padStart(2, '0')}-${String(dm[3]).padStart(2, '0')}`;
+              } else {
+                const n = parseFloat(String(v).replace(',', '.').replace(/[^\d.]/g, ''));
+                if (!Number.isNaN(n)) result[dest] = n;
+              }
+              break;
+            }
+          }
+        });
+        if (Object.keys(result).length > 0) return result;
+      } catch (_) {}
+    }
+
+    // 2) Normalized accent-insensitive line-by-line + cross-line matching
+    const clean = normalizeOcrText(trimmed);
+    const lines = clean.split(/\n+/).map(l => l.trim()).filter(Boolean);
+    const cleanedLines = lines.map(stripStatusNoise);
+
+    // Date (YYYY/MM/DD or DD/MM/YYYY)
+    const ymd = clean.match(/(20\d{2})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/);
+    if (ymd) {
+      result.date = `${ymd[1]}-${String(ymd[2]).padStart(2, '0')}-${String(ymd[3]).padStart(2, '0')}`;
+    } else {
+      const dmy = clean.match(/\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](20\d{2})\b/);
+      if (dmy) {
+        const d = parseInt(dmy[1], 10);
+        const m = parseInt(dmy[2], 10);
+        if (d >= 1 && d <= 31 && m >= 1 && m <= 12) {
+          result.date = `${dmy[3]}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        }
+      }
+    }
+
+    const extractByRules = (rules) => {
+      for (const { re, min, max, round, rejectRe } of rules) {
+        // Pass A: Match within a single cleaned line (prevents bleeding numbers from adjacent rows)
+        for (const line of cleanedLines) {
+          if (rejectRe && rejectRe.test(line)) continue;
+          const m = line.match(re);
+          if (m && m[1]) {
+            const val = parseFloat(m[1]);
+            if (!Number.isNaN(val) && val >= min && val <= max) {
+              return round ? Math.round(val) : val;
+            }
+          }
+        }
+        // Pass B: Fallback on raw line (in case status strip altered spacing)
+        for (const line of lines) {
+          if (rejectRe && rejectRe.test(line)) continue;
+          const m = line.match(re);
+          if (m && m[1]) {
+            const val = parseFloat(m[1]);
+            if (!Number.isNaN(val) && val >= min && val <= max) {
+              return round ? Math.round(val) : val;
+            }
+          }
+        }
+        // Pass C: Cross-line fallback across full normalized text
+        const full = stripStatusNoise(clean);
+        const fm = full.match(re);
+        if (fm && fm[1]) {
+          const val = parseFloat(fm[1]);
+          if (!Number.isNaN(val) && val >= min && val <= max) {
+            return round ? Math.round(val) : val;
+          }
         }
       }
       return null;
     };
 
-    const result = {};
-    const dateM = clean.match(/(20\d{2})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
-    if (dateM) {
-      result.date = `${dateM[1]}-${String(dateM[2]).padStart(2, '0')}-${String(dateM[3]).padStart(2, '0')}`;
-    }
+    const specs = {
+      weight: [{ re: /(?:can nang|weight)[^\d]{0,24}(\d{2,3}(?:\.\d{1,2})?)/i, min: 25, max: 250 }],
+      height: [{ re: /(?:chieu cao|height)[^\d]{0,24}(\d{3}(?:\.\d)?)/i, min: 100, max: 235 }],
+      age: [{ re: /(?:tuoi thuc te|tuoi sinh hoc|actual age|^tuoi\b)[^\d]{0,20}(\d{2})/i, min: 10, max: 100, round: true, rejectRe: /trao doi chat|metabolic/i }],
+      bmi: [{ re: /\bBMI\b[^\d]{0,20}(\d{2}(?:\.\d{1,2})?)/i, min: 10, max: 60 }],
+      fatPct: [{ re: /(?:ty le mo|body fat|\bfat\s*\(%\))[^\d]{0,24}(\d{1,2}(?:\.\d{1,2})?)/i, min: 3, max: 65, rejectRe: /noi tang|visceral/i }],
+      fatKg: [{ re: /(?:trong luong mo|khoi luong mo|fat mass)[^\d]{0,24}(\d{1,2}(?:\.\d{1,2})?)/i, min: 2, max: 100 }],
+      smmPct: [{ re: /(?:ty le co bap gan voi xuong|co bap gan voi xuong|co xuong\s*\(?%\)?|skeletal muscle(?:\s*rate|\s*\(%\)))[^\d]{0,26}(\d{1,2}(?:\.\d{1,2})?)/i, min: 15, max: 65, rejectRe: /trong luong|khoi luong|\bkg\b/i }],
+      smmKg: [{ re: /(?:trong luong co bap gan voi xuong|khoi luong co bap gan voi xuong|co xuong\s*\(?kg\)?|skeletal muscle mass)[^\d]{0,26}(\d{1,2}(?:\.\d{1,2})?)/i, min: 8, max: 70 }],
+      musclePct: [{ re: /(?:luong co|muscle rate|ty le co\b)[^\d]{0,22}(\d{2}(?:\.\d{1,2})?)/i, min: 30, max: 95, rejectRe: /gan voi xuong|trong luong|khoi luong|\bkg\b/i }],
+      muscleKg: [{ re: /(?:trong luong co bap|khoi luong co bap|muscle mass)[^\d]{0,24}(\d{2}(?:\.\d{1,2})?)/i, min: 15, max: 95, rejectRe: /gan voi xuong|skeletal/i }],
+      waterPct: [{ re: /(?:luong nuoc|body water|ty le nuoc)[^\d]{0,22}(\d{2}(?:\.\d{1,2})?)/i, min: 30, max: 85, rejectRe: /trong luong|khoi luong|\bkg\b/i }],
+      waterKg: [{ re: /(?:trong luong cua nuoc|trong luong nuoc|water mass)[^\d]{0,24}(\d{2}(?:\.\d{1,2})?)/i, min: 15, max: 85 }],
+      visceral: [{ re: /(?:mo noi tang|visceral)[^\d]{0,24}(\d{1,2}(?:\.\d{1,2})?)/i, min: 1, max: 45 }],
+      bone: [{ re: /(?:luong xuong|bone mass|\bbone\b)[^\d]{0,24}(\d(?:\.\d{1,2})?)/i, min: 1, max: 6.5, rejectRe: /gan voi xuong|co xuong|skeletal/i }],
+      bmr: [{ re: /(?:trao doi chat co ban|\bBMR\b)[^\d]{0,26}(\d{3,4}(?:\.\d)?)/i, min: 800, max: 3800, round: true }],
+      proteinPct: [{ re: /(?:chat dam|protein)[^\d]{0,22}(\d{1,2}(?:\.\d{1,2})?)/i, min: 5, max: 35 }],
+      obesityPct: [{ re: /(?:beo phi\s*\(?%\)?|ty le beo phi|muc do beo phi|obesity)[^\d]{0,22}(\d{1,3}(?:\.\d{1,2})?)/i, min: 0, max: 150 }],
+      metabolicAge: [{ re: /(?:tuoi trao doi chat|metabolic age)[^\d]{0,24}(\d{2}(?:\.\d)?)/i, min: 12, max: 95, round: true }],
+      lbm: [{ re: /(?:\bLBM\b|lean body mass|khoi luong co the nac)[^\d]{0,22}(\d{2,3}(?:\.\d{1,2})?)/i, min: 25, max: 140 }]
+    };
 
-    const w = findNum([/(?:cân nặng|can nang|weight)[^\d]{0,18}(\d{2,3}(?:\.\d{1,2})?)/i]);
-    if (w && w >= 30 && w <= 220) result.weight = w;
-
-    const h = findNum([/(?:chiều cao|chieu cao|height)[^\d]{0,18}(\d{3}(?:\.\d)?)/i]);
-    if (h && h >= 120 && h <= 230) result.height = h;
-
-    const bmi = findNum([/\bBMI\b[^\d]{0,15}(\d{2}(?:\.\d{1,2})?)/i]);
-    if (bmi && bmi >= 10 && bmi <= 60) result.bmi = bmi;
-
-    const fatPct = findNum([/(?:tỷ lệ mỡ|ty le mo|body fat)[^\d]{0,18}(\d{1,2}(?:\.\d{1,2})?)/i]);
-    if (fatPct && fatPct >= 3 && fatPct <= 65) result.fatPct = fatPct;
-
-    const fatKg = findNum([/(?:trọng lượng mỡ|trong luong mo|khối lượng mỡ|fat mass)[^\d]{0,18}(\d{1,2}(?:\.\d{1,2})?)/i]);
-    if (fatKg && fatKg >= 2 && fatKg <= 90) result.fatKg = fatKg;
-
-    const smmPct = findNum([/(?:cơ bắp gắn với xương|co bap gan voi xuong|skeletal muscle)[^\d%]{0,18}(\d{1,2}(?:\.\d{1,2})?)/i]);
-    if (smmPct && smmPct >= 15 && smmPct <= 65) result.smmPct = smmPct;
-
-    const musclePct = findNum([/(?:lượng cơ|luong co|muscle rate)[^\d]{0,12}(\d{2}(?:\.\d{1,2})?)/i]);
-    if (musclePct && musclePct >= 30 && musclePct <= 95) result.musclePct = musclePct;
-
-    const muscleKg = findNum([/(?:trọng lượng cơ bắp|trong luong co bap|muscle mass)[^\d]{0,18}(\d{2}(?:\.\d{1,2})?)/i]);
-    if (muscleKg && muscleKg >= 15 && muscleKg <= 95) result.muscleKg = muscleKg;
-
-    const waterPct = findNum([/(?:lượng nước|luong nuoc|body water)[^\d]{0,12}(\d{2}(?:\.\d{1,2})?)/i]);
-    if (waterPct && waterPct >= 30 && waterPct <= 80) result.waterPct = waterPct;
-
-    const waterKg = findNum([/(?:trọng lượng của nước|trong luong cua nuoc)[^\d]{0,18}(\d{2}(?:\.\d{1,2})?)/i]);
-    if (waterKg && waterKg >= 15 && waterKg <= 80) result.waterKg = waterKg;
-
-    const vis = findNum([/(?:mỡ nội tạng|mo noi tang|visceral)[^\d]{0,18}(\d{1,2}(?:\.\d)?)/i]);
-    if (vis && vis >= 1 && vis <= 40) result.visceral = vis;
-
-    const bone = findNum([/(?:lượng xương|luong xuong|bone)[^\d]{0,18}(\d(?:\.\d{1,2})?)/i]);
-    if (bone && bone >= 1 && bone <= 6) result.bone = bone;
-
-    const bmr = findNum([/(?:trao đổi chất cơ bản|trao doi chat co ban|\bBMR\b)[^\d]{0,20}(\d{3,4}(?:\.\d)?)/i]);
-    if (bmr && bmr >= 800 && bmr <= 3500) result.bmr = Math.round(bmr);
-
-    const prot = findNum([/(?:chất đạm|chat dam|protein)[^\d]{0,15}(\d{1,2}(?:\.\d)?)/i]);
-    if (prot && prot >= 5 && prot <= 35) result.proteinPct = prot;
-
-    const metaAge = findNum([/(?:tuổi trao đổi chất|tuoi trao doi chat|metabolic age)[^\d]{0,18}(\d{2}(?:\.\d)?)/i]);
-    if (metaAge && metaAge >= 12 && metaAge <= 90) result.metabolicAge = Math.round(metaAge);
-
-    const lbm = findNum([/\bLBM\b[^\d]{0,15}(\d{2,3}(?:\.\d{1,2})?)/i]);
-    if (lbm && lbm >= 25 && lbm <= 120) result.lbm = lbm;
-
-    const age = findNum([/(?:tuổi thực tế|tuoi thuc te)[^\d]{0,15}(\d{2})/i]);
-    if (age && age >= 12 && age <= 100) result.age = Math.round(age);
+    Object.keys(specs).forEach(k => {
+      const val = extractByRules(specs[k]);
+      if (val !== null) result[k] = val;
+    });
 
     return result;
+  }
+
+  function renderParsedPreview(parsed) {
+    const wrap = document.getElementById('ocrParsedPreview');
+    const summary = document.getElementById('ocrParsedSummary');
+    const pills = document.getElementById('ocrParsedPills');
+    if (!wrap || !summary || !pills) return;
+    const keys = Object.keys(parsed || {}).filter(k => parsed[k] !== undefined && parsed[k] !== null && METRIC_LABELS_SHORT[k]);
+    if (keys.length === 0) {
+      wrap.classList.add('hidden');
+      return;
+    }
+    summary.textContent = `Đã tự điền ${keys.length}/20 trường thông tin — kiểm tra nhanh bên dưới trước khi bấm Lưu:`;
+    pills.innerHTML = keys.map(k => {
+      const unit = METRIC_UNITS_SHORT[k] || '';
+      return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-emerald-200 text-[11px] font-semibold text-slate-800"><span class="text-emerald-700">${METRIC_LABELS_SHORT[k]}:</span> ${parsed[k]}${unit}</span>`;
+    }).join('');
+    wrap.classList.remove('hidden');
   }
 
   function applyParsedToForm(parsed) {
     const map = {
       date: 'fDate', weight: 'fWeight', height: 'fHeight', age: 'fAge',
       bmi: 'fBmi', fatPct: 'fFatPct', fatKg: 'fFatKg', smmPct: 'fSmmPct',
-      musclePct: 'fMusclePct', muscleKg: 'fMuscleKg', waterPct: 'fWaterPct',
-      waterKg: 'fWaterKg', visceral: 'fVisceral', bone: 'fBone', bmr: 'fBmr',
-      proteinPct: 'fProteinPct', metabolicAge: 'fMetabolicAge', lbm: 'fLbm'
+      smmKg: 'fSmmKg', musclePct: 'fMusclePct', muscleKg: 'fMuscleKg',
+      waterPct: 'fWaterPct', waterKg: 'fWaterKg', visceral: 'fVisceral',
+      bone: 'fBone', bmr: 'fBmr', proteinPct: 'fProteinPct',
+      obesityPct: 'fObesityPct', metabolicAge: 'fMetabolicAge', lbm: 'fLbm'
     };
     let count = 0;
+    let extraFilled = 0;
     Object.keys(map).forEach(k => {
       if (parsed[k] !== undefined && parsed[k] !== null) {
-        document.getElementById(map[k]).value = parsed[k];
-        count++;
+        const el = document.getElementById(map[k]);
+        if (el) {
+          el.value = parsed[k];
+          count++;
+          if (k !== 'date' && k !== 'weight') extraFilled++;
+        }
       }
     });
+    if (extraFilled > 0) {
+      const extraDet = document.getElementById('metricsExtraDetails');
+      if (extraDet) extraDet.open = true;
+    }
+    renderParsedPreview(parsed);
     return count;
+  }
+
+  function loadImageFromFile(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        resolve(img);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error('Không đọc được tệp ảnh này.'));
+      };
+      img.src = url;
+    });
+  }
+
+  // Preprocess & slice tall scroll screenshots into overlapping high-contrast grayscale strips
+  function buildOcrCanvasesFromImage(img) {
+    const natW = img.naturalWidth || img.width;
+    const natH = img.naturalHeight || img.height;
+    const targetW = Math.min(1800, Math.max(1200, natW));
+    const scale = targetW / natW;
+
+    const isTall = natH > natW * 1.55;
+    const stripNatH = isTall ? Math.round(natW * 1.15) : natH;
+    const overlapNatH = isTall ? Math.round(stripNatH * 0.22) : 0;
+    const stepNatH = Math.max(1, stripNatH - overlapNatH);
+
+    const canvases = [];
+    for (let y = 0; y < natH; y += stepNatH) {
+      const srcH = Math.min(stripNatH, natH - y);
+      if (srcH < 40 && canvases.length > 0) break;
+      const dstH = Math.max(1, Math.round(srcH * scale));
+      const c = document.createElement('canvas');
+      c.width = targetW;
+      c.height = dstH;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, targetW, dstH);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, 0, y, natW, srcH, 0, 0, targetW, dstH);
+
+      // Grayscale + automatic dark-mode inversion + gentle contrast boost
+      const imgData = ctx.getImageData(0, 0, targetW, dstH);
+      const d = imgData.data;
+      let lumSum = 0;
+      const stepSample = 16;
+      let countSample = 0;
+      for (let i = 0; i < d.length; i += 4 * stepSample) {
+        lumSum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        countSample++;
+      }
+      const isDarkBg = countSample > 0 && (lumSum / countSample) < 110;
+      const contrast = 1.55;
+      for (let i = 0; i < d.length; i += 4) {
+        let g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        if (isDarkBg) g = 255 - g;
+        g = (g - 132) * contrast + 142;
+        if (g > 218) g = 255;
+        else if (g < 45) g = 0;
+        else g = Math.max(0, Math.min(255, g));
+        d[i] = d[i + 1] = d[i + 2] = g;
+      }
+      ctx.putImageData(imgData, 0, 0);
+      canvases.push(c);
+      if (y + srcH >= natH) break;
+    }
+    return canvases;
+  }
+
+  function mergeStripTexts(texts) {
+    const out = [];
+    const seenRecent = new Set();
+    texts.forEach(t => {
+      const lines = String(t || '').split(/\n+/).map(l => l.trim()).filter(l => l.length >= 2);
+      const batchSeen = new Set();
+      lines.forEach(line => {
+        const key = stripVnAccents(line).toLowerCase().replace(/[^a-z0-9.]/g, '');
+        if (key.length >= 4 && seenRecent.has(key)) return;
+        out.push(line);
+        if (key.length >= 4) batchSeen.add(key);
+      });
+      seenRecent.clear();
+      batchSeen.forEach(k => seenRecent.add(k));
+    });
+    return out.join('\n');
   }
 
   async function runOcrOnImage() {
@@ -2294,42 +2626,84 @@
 
     statusBox.classList.remove('hidden');
     btn.disabled = true;
-    statusText.textContent = 'Đang tải bộ nhận diện Tesseract...';
+    statusText.textContent = 'Đang chuẩn bị ảnh & cắt dải nét cao...';
     pctText.textContent = '5%';
     bar.style.width = '5%';
 
+    let worker = null;
     try {
+      const img = await loadImageFromFile(pendingImageFile);
+      const canvases = buildOcrCanvasesFromImage(img);
+      const total = canvases.length;
+
+      statusText.textContent = 'Đang tải bộ nhận diện Tesseract...';
+      pctText.textContent = '10%';
+      bar.style.width = '10%';
+
       if (!window.Tesseract) {
         await new Promise((resolve, reject) => {
           const s = document.createElement('script');
           s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
           s.onload = resolve;
-          s.onerror = () => reject(new Error('Không tải được thư viện OCR. Vui lòng kiểm tra mạng hoặc dùng ô Dán nhanh.'));
+          s.onerror = () => reject(new Error('Không tải được thư viện OCR. Vui lòng kiểm tra mạng hoặc dùng nút Copy câu lệnh Gemini.'));
           document.head.appendChild(s);
         });
       }
-      const res = await window.Tesseract.recognize(pendingImageFile, 'vie+eng', {
-        logger: m => {
-          if (m.status === 'recognizing text') {
-            const p = Math.round((m.progress || 0) * 100);
-            statusText.textContent = 'Đang đọc chữ trên ảnh...';
-            pctText.textContent = p + '%';
-            bar.style.width = p + '%';
+
+      if (window.Tesseract.createWorker) {
+        worker = await window.Tesseract.createWorker('vie+eng', 1, {
+          logger: m => {
+            if (m.status === 'recognizing text' && typeof currentStripIdx === 'number') {
+              const base = 15 + (currentStripIdx / total) * 80;
+              const step = (1 / total) * 80 * (m.progress || 0);
+              const p = Math.min(98, Math.round(base + step));
+              statusText.textContent = total > 1
+                ? `Đang đọc dải ${currentStripIdx + 1}/${total} (chế độ ảnh dài)...`
+                : 'Đang đọc chữ trên ảnh...';
+              pctText.textContent = p + '%';
+              bar.style.width = p + '%';
+            }
           }
+        });
+        await worker.setParameters({ tessedit_pageseg_mode: '6', preserve_interword_spaces: '1' });
+        var currentStripIdx = 0;
+        const stripTexts = [];
+        for (let i = 0; i < total; i++) {
+          currentStripIdx = i;
+          const res = await worker.recognize(canvases[i]);
+          stripTexts.push((res && res.data && res.data.text) ? res.data.text : '');
         }
-      });
-      const text = (res && res.data && res.data.text) ? res.data.text : '';
-      document.getElementById('smartPasteInput').value = text.trim();
-      const parsed = parseMetricsFromText(text);
-      const count = applyParsedToForm(parsed);
-      statusText.textContent = count > 0 ? `Hoàn tất! Đã điền ${count} chỉ số.` : 'Đã đọc ảnh nhưng chưa khớp từ khóa — bạn kiểm tra ở ô Dán nhanh.';
-      pctText.textContent = '100%';
-      bar.style.width = '100%';
-      showToast(count > 0 ? `Đã quét và điền ${count} chỉ số. Vui lòng kiểm tra lại trước khi lưu!` : 'Hãy kiểm tra văn bản ở ô Dán nhanh hoặc nhập tay.', count > 0 ? 'success' : 'dark');
+        const text = mergeStripTexts(stripTexts);
+        document.getElementById('smartPasteInput').value = text.trim();
+        const parsed = parseMetricsFromText(text);
+        const count = applyParsedToForm(parsed);
+        statusText.textContent = count > 0
+          ? `Xong (${total} dải)! Đã tách ${count} chỉ số.`
+          : `Đã đọc ${total} dải nhưng chưa khớp đủ từ khóa — thử nút Copy câu lệnh Gemini để đọc chuẩn 100%.`;
+        pctText.textContent = '100%';
+        bar.style.width = '100%';
+        showToast(
+          count > 0 ? `Đã quét ${total} dải & điền ${count} chỉ số. Vui lòng xem lại trước khi lưu!` : 'OCR đọc chưa khớp từ khóa — bạn có thể dùng nút Copy câu lệnh gửi Gemini.',
+          count > 0 ? 'success' : 'dark'
+        );
+      } else {
+        const res = await window.Tesseract.recognize(canvases[0], 'vie+eng');
+        const text = (res && res.data && res.data.text) ? res.data.text : '';
+        document.getElementById('smartPasteInput').value = text.trim();
+        const parsed = parseMetricsFromText(text);
+        const count = applyParsedToForm(parsed);
+        statusText.textContent = count > 0 ? `Hoàn tất! Đã điền ${count} chỉ số.` : 'Đã đọc ảnh nhưng chưa khớp từ khóa.';
+        pctText.textContent = '100%';
+        bar.style.width = '100%';
+        showToast(count > 0 ? `Đã quét và điền ${count} chỉ số.` : 'Thử dùng nút Copy câu lệnh gửi Gemini để đọc chính xác hơn.', count > 0 ? 'success' : 'dark');
+      }
     } catch (err) {
       statusText.textContent = err.message || 'Không quét được ảnh.';
-      showToast('Không thể quét OCR lúc này — bạn có thể dán văn bản hoặc nhập tay.', 'error');
+      showToast('Không thể quét OCR lúc này — bạn có thể dùng nút Copy câu lệnh gửi Gemini.', 'error');
     } finally {
+      if (worker) {
+        try { await worker.terminate(); } catch (_) {}
+      }
       btn.disabled = false;
     }
   }
@@ -2496,7 +2870,18 @@
     pendingImageFile = file;
     const reader = new FileReader();
     reader.onload = ev => {
-      document.getElementById('scaleImagePreview').src = ev.target.result;
+      const previewImg = document.getElementById('scaleImagePreview');
+      previewImg.onload = () => {
+        const w = previewImg.naturalWidth, h = previewImg.naturalHeight;
+        const isTall = h > w * 1.55;
+        const hint = document.getElementById('imageDimHint');
+        if (hint) {
+          hint.textContent = isTall
+            ? `Ảnh dài (${w}×${h}px) — OCR sẽ tự cắt nhiều dải chồng mí để đọc rõ hơn.`
+            : `Ảnh (${w}×${h}px) — sẵn sàng quét OCR.`;
+        }
+      };
+      previewImg.src = ev.target.result;
       document.getElementById('imagePreviewWrap').classList.remove('hidden');
       document.getElementById('uploadPlaceholder').classList.add('hidden');
       document.getElementById('runOcrBtn').disabled = false;
@@ -2504,6 +2889,63 @@
     reader.readAsDataURL(file);
   });
   document.getElementById('runOcrBtn').addEventListener('click', runOcrOnImage);
+
+  // Gemini Bridge: 1-tap copy prompt
+  document.getElementById('copyAiPromptBtn').addEventListener('click', async () => {
+    let copied = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(AI_OCR_PROMPT);
+        copied = true;
+      }
+    } catch (_) {}
+    if (!copied) {
+      const ta = document.createElement('textarea');
+      ta.value = AI_OCR_PROMPT;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { copied = document.execCommand('copy'); } catch (_) {}
+      ta.remove();
+    }
+    showToast(
+      copied ? 'Đã copy câu lệnh! Mở Gemini, gửi kèm ảnh rồi copy kết quả dán lại nhé.' : 'Trình duyệt chặn tự động copy — bạn thử lại nhé.',
+      copied ? 'success' : 'error'
+    );
+  });
+
+  // 1-tap Paste from Clipboard & Auto-Parse
+  document.getElementById('quickClipboardPasteBtn').addEventListener('click', async () => {
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.readText) {
+        throw new Error('no-api');
+      }
+      const text = (await navigator.clipboard.readText() || '').trim();
+      if (!text) {
+        showToast('Bộ nhớ tạm đang trống — bạn copy kết quả từ Gemini trước nhé.', 'dark');
+        return;
+      }
+      document.getElementById('smartPasteInput').value = text;
+      const parsed = parseMetricsFromText(text);
+      const count = applyParsedToForm(parsed);
+      showToast(
+        count > 0 ? `Đã dán & tự điền ${count} chỉ số! Kiểm tra rồi bấm Lưu.` : 'Đã dán nội dung nhưng chưa khớp từ khóa chỉ số.',
+        count > 0 ? 'success' : 'dark'
+      );
+    } catch (_) {
+      const ta = document.getElementById('smartPasteInput');
+      ta.focus();
+      showToast('Chạm giữ vào ô bên dưới để Dán, sau đó bấm "Tách số & điền vào biểu mẫu".', 'dark');
+    }
+  });
+
+  const clearPreviewBtn = document.getElementById('clearParsedPreviewBtn');
+  if (clearPreviewBtn) {
+    clearPreviewBtn.addEventListener('click', () => {
+      document.getElementById('ocrParsedPreview').classList.add('hidden');
+    });
+  }
 
   // Smart paste
   document.getElementById('parsePasteBtn').addEventListener('click', () => {
@@ -3611,6 +4053,8 @@
     if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0f172a' : '#0f766e');
     const icon = document.getElementById('themeToggleIcon');
     if (icon) icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+    const txt = document.getElementById('themeToggleStateText');
+    if (txt) txt.textContent = isDark ? 'Tối' : 'Sáng';
   }
 
   document.getElementById('themeToggleBtn').addEventListener('click', () => {
@@ -3720,6 +4164,143 @@
   document.getElementById('glossarySearchModal').addEventListener('click', e => {
     if (e.target.id === 'glossarySearchModal') closeGSearch();
   });
+
+  // === Smart Today, Quick Water, Settings Sheet, Collapsible Insights, Quick Weight ===
+  let showAllInsights = false;
+
+  function isScheduleItemToday(dayLabel) {
+    const dow = new Date().getDay(); // 0=CN, 1=T2 ... 6=T7
+    const l = String(dayLabel || '').toLowerCase();
+    if (dow === 1 && l.includes('thứ 2')) return true;
+    if (dow === 2 && l.includes('thứ 3')) return true;
+    if (dow === 3 && l.includes('thứ 4')) return true;
+    if (dow === 4 && l.includes('thứ 5')) return true;
+    if (dow === 5 && l.includes('thứ 6')) return true;
+    if (dow === 6 && (l.includes('thứ 7') || l.includes('cuối tuần'))) return true;
+    if (dow === 0 && (l.includes('chủ nhật') || l.includes('cuối tuần'))) return true;
+    return false;
+  }
+
+  function getNextMealIndexByHour(mealsCount) {
+    const h = new Date().getHours();
+    if (mealsCount <= 0) return 0;
+    if (h < 10) return 0;
+    if (h < 14) return Math.min(1, mealsCount - 1);
+    if (h < 17) return Math.min(2, mealsCount - 1);
+    return Math.min(3, mealsCount - 1);
+  }
+
+  // Override renderDailyRing to also render Smart "Hôm nay làm gì" inline actions
+  const _origRenderDailyRing = renderDailyRing;
+  renderDailyRing = function(plan, activeDietPlan, activeWorkoutPlan) {
+    _origRenderDailyRing(plan, activeDietPlan);
+    const box = document.getElementById('todaySmartActions');
+    if (!box) return;
+    let html = '';
+    if (activeWorkoutPlan && Array.isArray(activeWorkoutPlan.schedule)) {
+      let wIdx = activeWorkoutPlan.schedule.findIndex(item => isScheduleItemToday(item.day));
+      if (wIdx < 0) wIdx = 0;
+      const wItem = activeWorkoutPlan.schedule[wIdx];
+      const wDone = isDayWorkoutDone(activeWorkoutPlan.id, wIdx);
+      const wSwap = getSwap('workout', activeWorkoutPlan.id + '_' + wIdx);
+      html += `
+        <button type="button" data-check-workout="${activeWorkoutPlan.id}|${wIdx}" class="text-left rounded-xl border p-2.5 flex items-start gap-2 transition active:scale-[0.99] ${wDone ? 'bg-brand-50/70 border-brand-300' : 'bg-slate-50 border-slate-200 hover:border-brand-300'}">
+          <span class="mt-0.5 w-5 h-5 rounded-md border-2 shrink-0 flex items-center justify-center text-[11px] font-bold ${wDone ? 'bg-brand-700 border-brand-700 text-white' : 'bg-white border-slate-300 text-transparent'}">✓</span>
+          <span class="min-w-0">
+            <span class="block text-[10px] font-bold uppercase text-brand-700">Tập hôm nay (${wItem.day})</span>
+            <span class="block text-slate-700 truncate ${wDone ? 'line-through opacity-70' : ''}">${wSwap ? wSwap.summary : wItem.task}</span>
+          </span>
+        </button>`;
+    }
+    if (activeDietPlan && Array.isArray(activeDietPlan.meals)) {
+      const mIdx = getNextMealIndexByHour(activeDietPlan.meals.length);
+      const mText = activeDietPlan.meals[mIdx];
+      const mDone = isMealDone(activeDietPlan.id, mIdx);
+      const mSwap = getSwap('diet', activeDietPlan.id + '_' + mIdx);
+      html += `
+        <button type="button" data-check-meal="${activeDietPlan.id}|${mIdx}" class="text-left rounded-xl border p-2.5 flex items-start gap-2 transition active:scale-[0.99] ${mDone ? 'bg-emerald-50/70 border-emerald-300' : 'bg-slate-50 border-slate-200 hover:border-emerald-300'}">
+          <span class="mt-0.5 w-5 h-5 rounded-md border-2 shrink-0 flex items-center justify-center text-[11px] font-bold ${mDone ? 'bg-emerald-700 border-emerald-700 text-white' : 'bg-white border-slate-300 text-transparent'}">✓</span>
+          <span class="min-w-0">
+            <span class="block text-[10px] font-bold uppercase text-emerald-700">Bữa tiếp theo</span>
+            <span class="block text-slate-700 truncate ${mDone ? 'line-through opacity-70' : ''}">${mSwap ? mSwap.summary : mText}</span>
+          </span>
+        </button>`;
+    }
+    box.innerHTML = html;
+  };
+
+  // Upgrade #4: 1-tap +250ml / -1 water buttons right inside Daily Ring card
+  document.getElementById('waterPlusOneBtn').addEventListener('click', () => {
+    const plan = computePlan(getLatestRecord());
+    state.waterLog.cups = Math.min(plan.totalCups + 8, (state.waterLog.cups || 0) + 1);
+    saveState();
+    renderAll();
+    showToast('Đã cộng +250ml nước!', 'success');
+  });
+  document.getElementById('waterMinusOneBtn').addEventListener('click', () => {
+    if ((state.waterLog.cups || 0) <= 0) return;
+    state.waterLog.cups = Math.max(0, state.waterLog.cups - 1);
+    saveState();
+    renderAll();
+  });
+
+  // Upgrade #3: Toggle show all insights
+  document.getElementById('toggleMoreInsightsBtn').addEventListener('click', () => {
+    showAllInsights = !showAllInsights;
+    renderAll();
+  });
+
+  // Upgrade #5: Quick 1-number Weight Log form
+  document.getElementById('quickWeightForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const w = parseFloat(document.getElementById('quickWeightInput').value);
+    if (Number.isNaN(w) || w < 20 || w > 250) {
+      showToast('Vui lòng nhập cân nặng hợp lệ (kg).', 'error');
+      return;
+    }
+    const latest = getLatestRecord();
+    const todayIso = getTodayIso();
+    const h = Number(latest.height) || (state.settings.gender === 'female' ? 160 : 170);
+    const rec = Object.assign({}, latest, {
+      id: 'rec_' + todayIso.replace(/-/g, ''),
+      date: todayIso,
+      weight: w,
+      bmi: Number((w / Math.pow(h / 100, 2)).toFixed(1)),
+      note: 'Ghi nhanh cân nặng hôm nay'
+    });
+    const idx = state.records.findIndex(r => r.date === todayIso);
+    if (idx >= 0) {
+      state.records[idx] = rec;
+    } else {
+      state.records.push(rec);
+    }
+    document.getElementById('quickWeightInput').value = '';
+    saveState();
+    fillForm(rec);
+    renderAll();
+    switchTab('overview');
+    showToast(`Đã lưu nhanh ${w} kg hôm nay!`, 'success');
+  });
+
+  // Upgrade #6: Settings Bottom Sheet controls
+  function openSettingsSheet() {
+    document.getElementById('settingsSheetModal').classList.remove('hidden');
+    if (window.lucide) window.lucide.createIcons();
+  }
+  function closeSettingsSheet() {
+    document.getElementById('settingsSheetModal').classList.add('hidden');
+  }
+  document.getElementById('openSettingsSheetBtn').addEventListener('click', openSettingsSheet);
+  document.getElementById('closeSettingsSheetBtn').addEventListener('click', closeSettingsSheet);
+  document.getElementById('settingsSheetModal').addEventListener('click', e => {
+    if (e.target.id === 'settingsSheetModal') closeSettingsSheet();
+  });
+  document.getElementById('openSyncTabBtn').addEventListener('click', () => {
+    closeSettingsSheet();
+    switchTab('sync');
+  });
+  document.getElementById('lockAppBtn').addEventListener('click', closeSettingsSheet);
+  document.getElementById('quickSyncBtn').addEventListener('click', closeSettingsSheet);
 
   // Initial Boot
   fillForm(getLatestRecord());
