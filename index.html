@@ -734,6 +734,8 @@
         </div>
       </div>
       <div id="dietPlansContainer" class="grid grid-cols-1 gap-4"></div>
+      <!-- Party / Cheat Meal Weekly Calorie Redistributor -->
+      <div id="partyCalorieCard" class="glass-card p-4 sm:p-5 space-y-4"></div>
     </section>
 
     <!-- TAB 5: HISTORY & CHARTS -->
@@ -1268,6 +1270,7 @@
   let state = buildActiveStateProxy();
   let progressChart = null;
   let currentChartMode = 'weight';
+  let partyDietViewMode = null; // null = auto today, 'normal' | 'party'
   let pendingImageFile = null;
   let confirmCallback = null;
 
@@ -1286,7 +1289,14 @@
       settings: Object.assign({}, DEFAULT_USER_SETTINGS, (u && u.settings) || {}, { gender }),
       waterLog: (u && u.waterLog && u.waterLog.date) ? u.waterLog : { date: new Date().toISOString().slice(0, 10), cups: 0 },
       customSwaps: (u && u.customSwaps) ? u.customSwaps : { workout: {}, diet: {} },
-      dailyLogs: (u && u.dailyLogs && typeof u.dailyLogs === 'object') ? u.dailyLogs : {}
+      dailyLogs: (u && u.dailyLogs && typeof u.dailyLogs === 'object') ? u.dailyLogs : {},
+      partyPlan: (u && u.partyPlan && typeof u.partyPlan === 'object')
+        ? {
+            days: Array.isArray(u.partyPlan.days) ? u.partyPlan.days.filter(d => Number.isInteger(d) && d >= 0 && d <= 6) : [],
+            extraKcal: Math.max(100, Math.min(2500, Number(u.partyPlan.extraKcal) || 600)),
+            label: typeof u.partyPlan.label === 'string' ? u.partyPlan.label : ''
+          }
+        : { days: [], extraKcal: 600, label: '' }
     };
   }
 
@@ -1608,27 +1618,106 @@
     ];
   }
 
-  function getDietPlans(rec, plan) {
-    const cal = plan.targetCalories;
-    const pG = plan.proteinG;
+  function getDietPlans(rec, plan, partyOpts = null) {
+    const isPartyDayView = !!(partyOpts && partyOpts.mode === 'party');
+    const isCompDayView = !!(partyOpts && partyOpts.mode === 'normal' && partyOpts.cutPerDay > 0);
+    const cal = (partyOpts && partyOpts.activeKcal > 0) ? Math.round(partyOpts.activeKcal) : plan.targetCalories;
+    const baseCal = plan.targetCalories;
+    const ratio = baseCal > 0 ? (cal / baseCal) : 1;
+
+    // On party day (non-party meals only), keep ~70% protein target for the other meals so total protein stays solid after the party
+    const pG = isPartyDayView
+      ? Math.max(45, Math.round(plan.proteinG * Math.min(0.75, Math.max(0.55, ratio + 0.05))))
+      : (isCompDayView ? Math.max(60, Math.round(plan.proteinG * Math.max(0.88, Math.min(1, ratio + 0.04)))) : plan.proteinG);
     const pCal = pG * 4;
 
+    // Helper to distribute kcal across meals (when activeKcal differs from base)
+    const fmtK = (kcal) => `~${Math.round(kcal / 10) * 10} kcal`;
+    const tagMeal = (text, kcal) => {
+      if (!partyOpts) return text;
+      return text.replace(/^([^:]+):/, `$1 (${fmtK(kcal)}):`);
+    };
+
+    const ratioNote = isPartyDayView
+      ? ` (chưa gồm tiệc ~${(partyOpts.partyMealEst || 0).toLocaleString('vi-VN')} kcal)`
+      : (isCompDayView ? ` (bù trừ −${partyOpts.cutPerDay.toLocaleString('vi-VN')} kcal/ngày)` : '');
+
+    // Meal calorie splits (standard 4-meal split vs. non-party meals split excluding dinner)
+    const stdSplits = {
+      balanced_vn: [0.24, 0.36, 0.10, 0.30],
+      if_168:      [0.00, 0.45, 0.15, 0.40],
+      low_carb:    [0.25, 0.37, 0.10, 0.28],
+      high_protein:[0.23, 0.35, 0.14, 0.28]
+    };
+    const partySplits = {
+      balanced_vn: [0.34, 0.50, 0.16],
+      if_168:      [0.00, 0.72, 0.28],
+      low_carb:    [0.35, 0.50, 0.15],
+      high_protein:[0.32, 0.48, 0.20]
+    };
+
+    const partyFooter = isPartyDayView
+      ? `Bữa tiệc (KHÔNG tính vào thực đơn trên · dự trù ~${(partyOpts.partyMealEst || 0).toLocaleString('vi-VN')} kcal): Gồm 1 bữa chính (~${(partyOpts.replacedDinner || 0).toLocaleString('vi-VN')} kcal) + dư tiệc (+${(partyOpts.extraKcal || 0).toLocaleString('vi-VN')} kcal). Ăn rau/đạm trước, hạn chế nước ngọt & bia.`
+      : null;
+
+    const scalePortionHint = (isCompDayView && cal < baseCal * 0.92)
+      ? ' (ưu tiên giảm nhẹ cơm/tinh bột, giữ nguyên thịt/cá để no lâu)'
+      : (isPartyDayView ? ' (nhẹ bụng, ít dầu mỡ để chừa calo cho bữa tiệc)' : '');
+
     // 1. Balanced Vietnamese
-    const balFatG = Math.round((cal * 0.25) / 9);
-    const balCarbG = Math.max(80, Math.round((cal - pCal - balFatG * 9) / 4));
+    const balFatG = Math.max(20, Math.round((cal * 0.25) / 9));
+    const balCarbG = Math.max(40, Math.round((cal - pCal - balFatG * 9) / 4));
+    const balMealsBase = [
+      'Sáng: 2 trứng luộc/ốp la ít dầu + 1 lát bánh mì nguyên cám (hoặc ½ tô bún/phở ít bánh, nhiều thịt nạc) + dưa leo.',
+      `Trưa: ${isPartyDayView ? '½–¾' : (isCompDayView && cal < baseCal * 0.9 ? '¾' : '1')} chén cơm vừa + 150–180g ức gà/cá kho nhạt/thịt nạc + 1 đĩa rau luộc lớn${scalePortionHint}.`,
+      'Phụ (16h): 1 hộp sữa chua không đường (hoặc 1 quả táo/ổi) + 1 ly nước lọc đầy.',
+      `Tối: ${isCompDayView && cal < baseCal * 0.9 ? '½' : '½–¾'} chén cơm (hoặc 1 củ khoai lang) + 150g đậu hũ/cá/tôm/thịt nạc + canh rau củ.`
+    ];
 
     // 2. Intermittent Fasting 16:8
-    const ifFatG = Math.round((cal * 0.28) / 9);
-    const ifCarbG = Math.max(70, Math.round((cal - pCal - ifFatG * 9) / 4));
+    const ifFatG = Math.max(20, Math.round((cal * 0.28) / 9));
+    const ifCarbG = Math.max(35, Math.round((cal - pCal - ifFatG * 9) / 4));
+    const ifMealsBase = [
+      '07:00 – 11:30: Chỉ uống nước lọc (rất tốt để bù tình trạng thiếu nước), trà xanh hoặc cà phê đen không đường.',
+      `11:30 (Bữa 1): ${isPartyDayView ? '¾' : '1'} chén cơm + 180g thịt nạc/cá/ức gà + nhiều rau xanh${scalePortionHint}.`,
+      '15:30 (Phụ): 2 trứng luộc hoặc 1 hũ sữa chua Hy Lạp + 1 ít hạt/trái cây ít ngọt.',
+      '18:30 – 19:30 (Bữa 2): 150–180g đạm + rau luộc + ½ chén cơm hoặc khoai lang.'
+    ];
 
     // 3. Low-Carb Flexible
-    const lcCarbG = 100;
-    const lcFatG = Math.max(40, Math.round((cal - pCal - lcCarbG * 4) / 9));
+    const lcCarbG = isPartyDayView ? Math.min(60, Math.max(30, Math.round(100 * ratio))) : (isCompDayView ? Math.max(60, Math.round(100 * ratio)) : 100);
+    const lcFatG = Math.max(25, Math.round((cal - pCal - lcCarbG * 4) / 9));
+    const lcMealsBase = [
+      'Sáng: Trứng chiên nấm/rau bina (2–3 quả) + ½ quả bơ (hoặc 1 ly sữa đậu nành không đường).',
+      `Trưa: ${isPartyDayView ? '160–180g' : '200g'} cá nướng/gà áp chảo/bò xào bông cải + salad dầu giấm nhẹ${scalePortionHint}.`,
+      'Phụ: 15–20 hạt hạnh nhân/điều rang mộc hoặc 1 quả dưa leo/ổi.',
+      'Tối: 180g tôm/mực/đậu hũ nhồi thịt + canh rau ngót/bí xanh (không cơm).'
+    ];
 
     // 4. High Protein Recomp
     const hpProteinG = Math.round(pG * 1.15);
-    const hpFatG = Math.round((cal * 0.25) / 9);
-    const hpCarbG = Math.max(70, Math.round((cal - hpProteinG * 4 - hpFatG * 9) / 4));
+    const hpFatG = Math.max(20, Math.round((cal * 0.25) / 9));
+    const hpCarbG = Math.max(35, Math.round((cal - hpProteinG * 4 - hpFatG * 9) / 4));
+    const hpMealsBase = [
+      'Sáng: 3 lòng trắng + 1 quả trứng nguyên + 1 củ khoai lang nhỏ + rau.',
+      `Trưa: ${isPartyDayView ? '160–180g' : '200g'} ức gà/cá basa nạc + ${isPartyDayView ? '½' : '¾'} chén cơm + 1 đĩa rau cải luộc${scalePortionHint}.`,
+      'Phụ: 1 muỗng Whey (hoặc 1 hộp sữa chua Hy Lạp + 100g ức gà xé/đậu hũ).',
+      'Tối: 200g thịt bò nạc/cá hồi/tôm + súp lơ/đậu que luộc + ½ chén cơm.'
+    ];
+
+    const buildMeals = (id, baseArr) => {
+      if (isPartyDayView) {
+        const sp = partySplits[id];
+        return [
+          sp[0] > 0 ? tagMeal(baseArr[0], cal * sp[0]) : baseArr[0],
+          tagMeal(baseArr[1], cal * sp[1]),
+          tagMeal(baseArr[2], cal * sp[2]),
+          partyFooter
+        ];
+      }
+      const sp = stdSplits[id];
+      return baseArr.map((m, idx) => sp[idx] > 0 ? tagMeal(m, cal * sp[idx]) : m);
+    };
 
     return [
       {
@@ -1636,14 +1725,9 @@
         tag: 'Khuyên dùng để bắt đầu',
         tagColor: 'bg-brand-100 text-brand-800',
         title: '1. Thâm hụt Calo cân bằng (Cơm nhà Việt Nam)',
-        macros: `${cal.toLocaleString('vi-VN')} kcal · Đạm ${pG}g · Tinh bột ${balCarbG}g · Béo ${balFatG}g`,
+        macros: `${cal.toLocaleString('vi-VN')} kcal${ratioNote} · Đạm ${pG}g · Tinh bột ${balCarbG}g · Béo ${balFatG}g`,
         why: `Bạn KHÔNG cần cắt bỏ hoàn toàn cơm. Chỉ cần ăn dưới TDEE (~${plan.tdee} kcal) và đủ ${pG}g đạm mỗi ngày là cơ thể tự lấy mỡ tích trữ ra đốt mà vẫn giữ được năng lượng làm việc và bảo toàn khối cơ.`,
-        meals: [
-          'Sáng: 2 trứng luộc/ốp la ít dầu + 1 lát bánh mì nguyên cám (hoặc ½ tô bún/phở ít bánh, nhiều thịt nạc) + dưa leo.',
-          'Trưa: 1 chén cơm vừa + 150–180g ức gà/cá kho nhạt/thịt nạc + 1 đĩa rau luộc lớn.',
-          'Phụ (16h): 1 hộp sữa chua không đường (hoặc 1 quả táo/ổi) + 1 ly nước lọc đầy.',
-          'Tối: ½–¾ chén cơm (hoặc 1 củ khoai lang) + 150g đậu hũ/cá/tôm/thịt nạc + canh rau củ.'
-        ],
+        meals: buildMeals('balanced_vn', balMealsBase),
         avoid: 'Trà sữa, nước ngọt có gas, cơm chiên/mì xào nhiều dầu, đồ ăn khuya sau 21h.'
       },
       {
@@ -1651,14 +1735,9 @@
         tag: 'Dễ kiểm soát cơn đói',
         tagColor: 'bg-purple-100 text-purple-800',
         title: '2. Nhịn ăn gián đoạn 16:8',
-        macros: `${cal.toLocaleString('vi-VN')} kcal · Đạm ${pG}g · Tinh bột ${ifCarbG}g · Béo ${ifFatG}g (ăn trong 8 tiếng)`,
+        macros: `${cal.toLocaleString('vi-VN')} kcal${ratioNote} · Đạm ${pG}g · Tinh bột ${ifCarbG}g · Béo ${ifFatG}g`,
         why: `Khoảng nghỉ 16 tiếng (vd 19:30 tối hôm trước → 11:30 trưa hôm sau) giúp mức insulin hạ sâu, buộc cơ thể mở khóa đốt mỡ nội tạng${rec.visceral ? ` (đang ${rec.visceral})` : ''} tốt hơn. Rất hợp nếu buổi sáng bạn bận và chỉ uống nước lọc/cà phê đen không đường.`,
-        meals: [
-          '07:00 – 11:30: Chỉ uống nước lọc (rất tốt để bù tình trạng thiếu nước), trà xanh hoặc cà phê đen không đường.',
-          '11:30 (Bữa 1): 1 chén cơm + 180g thịt nạc/cá/ức gà + nhiều rau xanh.',
-          '15:30 (Phụ): 2 trứng luộc hoặc 1 hũ sữa chua Hy Lạp + 1 ít hạt/trái cây ít ngọt.',
-          '18:30 – 19:30 (Bữa 2): 150–180g đạm + rau luộc + ½ chén cơm hoặc khoai lang.'
-        ],
+        meals: buildMeals('if_168', ifMealsBase),
         avoid: 'Ăn bù quá no trong khung 8 tiếng, uống nước có calo (sữa đặc, nước ngọt) trong giờ nhịn.'
       },
       {
@@ -1666,14 +1745,9 @@
         tag: 'Hạ mỡ nội tạng nhanh',
         tagColor: 'bg-amber-100 text-amber-800',
         title: '3. Low-Carb linh hoạt (Giảm tinh bột nhanh)',
-        macros: `${cal.toLocaleString('vi-VN')} kcal · Đạm ${pG}g · Tinh bột ~${lcCarbG}g · Béo ${lcFatG}g`,
+        macros: `${cal.toLocaleString('vi-VN')} kcal${ratioNote} · Đạm ${pG}g · Tinh bột ~${lcCarbG}g · Béo ${lcFatG}g`,
         why: 'Mỡ nội tạng rất nhạy với lượng đường và tinh bột tinh chế. Giảm bớt cơm trắng, bún, phở, bánh ngọt và thay bằng rau + đạm + chất béo tốt giúp giảm tích nước xấu, bụng nhẹ đi nhanh ngay trong 2 tuần đầu.',
-        meals: [
-          'Sáng: Trứng chiên nấm/rau bina (2–3 quả) + ½ quả bơ (hoặc 1 ly sữa đậu nành không đường).',
-          'Trưa: 200g cá nướng/gà áp chảo/bò xào bông cải + salad dầu giấm nhẹ.',
-          'Phụ: 15–20 hạt hạnh nhân/điều rang mộc hoặc 1 quả dưa leo/ổi.',
-          'Tối: 180g tôm/mực/đậu hũ nhồi thịt + canh rau ngót/bí xanh (không cơm).'
-        ],
+        meals: buildMeals('low_carb', lcMealsBase),
         avoid: 'Nước ngọt, bia, bánh mì trắng, bánh ngọt, nước chấm nhiều đường.'
       },
       {
@@ -1681,14 +1755,9 @@
         tag: 'Siết mỡ & Giữ trọn cơ',
         tagColor: 'bg-rose-100 text-rose-800',
         title: '4. Đạm cao giữ cơ (High Protein Recomp)',
-        macros: `${cal.toLocaleString('vi-VN')} kcal · Đạm ${hpProteinG}g · Tinh bột ${hpCarbG}g · Béo ${hpFatG}g`,
+        macros: `${cal.toLocaleString('vi-VN')} kcal${ratioNote} · Đạm ${hpProteinG}g · Tinh bột ${hpCarbG}g · Béo ${hpFatG}g`,
         why: `Cơ thể tốn nhiều năng lượng hơn để tiêu hóa đạm (hiệu ứng nhiệt TEF ~20–30%). Ăn đủ ${hpProteinG}g đạm giúp no rất lâu, ngăn mất cơ và tăng tốc độ đốt mỡ khi kết hợp tập tạ/kháng lực.`,
-        meals: [
-          'Sáng: 3 lòng trắng + 1 quả trứng nguyên + 1 củ khoai lang nhỏ + rau.',
-          'Trưa: 200g ức gà/cá basa nạc + ¾ chén cơm + 1 đĩa rau cải luộc.',
-          'Phụ: 1 muỗng Whey (hoặc 1 hộp sữa chua Hy Lạp + 100g ức gà xé/đậu hũ).',
-          'Tối: 200g thịt bò nạc/cá hồi/tôm + súp lơ/đậu que luộc + ½ chén cơm.'
-        ],
+        meals: buildMeals('high_protein', hpMealsBase),
         avoid: 'Quên uống nước (ăn đạm cao càng cần uống đủ ' + plan.targetWaterL + 'L nước/ngày để thận hoạt động nhẹ nhàng).'
       }
     ];
@@ -1872,8 +1941,15 @@
       : `Bạn đang đạt ngưỡng mỡ rất tốt! Tập trung giữ cơ nạc (${plan.lbm} kg) và uống đủ nước mỗi ngày.`;
 
     // Targets
-    document.getElementById('targetCalories').textContent = plan.targetCalories.toLocaleString('vi-VN');
-    document.getElementById('targetTdeeNote').textContent = `TDEE ~${plan.tdee.toLocaleString('vi-VN')} kcal (−${plan.deficit})`;
+    const partyBudget = computeWeeklyPartyBudget(plan);
+    const todayDow = (new Date().getDay() + 6) % 7; // 0=T2 ... 6=CN
+    const todayAdj = partyBudget.hasParty ? partyBudget.perDay[todayDow] : null;
+    document.getElementById('targetCalories').textContent = (todayAdj ? todayAdj.kcal : plan.targetCalories).toLocaleString('vi-VN');
+    document.getElementById('targetTdeeNote').textContent = todayAdj
+      ? (todayAdj.isParty
+          ? `🎉 Hôm nay ăn tiệc (+${partyBudget.extraKcal} kcal)`
+          : `Bù trừ tiệc (−${partyBudget.cutPerDay} kcal) · gốc ${plan.targetCalories.toLocaleString('vi-VN')}`)
+      : `TDEE ~${plan.tdee.toLocaleString('vi-VN')} kcal (−${plan.deficit})`;
     document.getElementById('targetProtein').textContent = `${plan.proteinG}g`;
     document.getElementById('targetWater').textContent = `${plan.targetWaterL} L`;
     document.getElementById('targetWaterNote').textContent = rec.waterPct && rec.waterPct < 55
@@ -1913,9 +1989,36 @@
       cupsGrid.appendChild(btn);
     }
 
-    // Active plans summary
+    // Active plans summary (recalculated for party / non-party days when a party schedule exists)
     const wPlans = getWorkoutPlans(rec, plan);
-    const dPlans = getDietPlans(rec, plan);
+    const partyBudgetForDiet = computeWeeklyPartyBudget(plan);
+    const todayDowForDiet = (new Date().getDay() + 6) % 7;
+    const activePartyView = (partyBudgetForDiet.hasParty && !partyBudgetForDiet.allDaysParty)
+      ? (partyDietViewMode || (partyBudgetForDiet.perDay[todayDowForDiet].isParty ? 'party' : 'normal'))
+      : null;
+    const replacedDinnerKcal = Math.round(plan.targetCalories * 0.35);
+    const partyOtherMealsKcal = Math.max(450, plan.targetCalories - replacedDinnerKcal);
+    const normalCompKcal = partyBudgetForDiet.hasParty && !partyBudgetForDiet.allDaysParty
+      ? Math.max(0, plan.targetCalories - partyBudgetForDiet.cutPerDay)
+      : plan.targetCalories;
+    const dietPartyOpts = activePartyView === 'party'
+      ? {
+          mode: 'party',
+          activeKcal: partyOtherMealsKcal,
+          replacedDinner: replacedDinnerKcal,
+          extraKcal: partyBudgetForDiet.extraKcal,
+          partyMealEst: replacedDinnerKcal + partyBudgetForDiet.extraKcal,
+          cutPerDay: partyBudgetForDiet.cutPerDay
+        }
+      : (activePartyView === 'normal'
+        ? {
+            mode: 'normal',
+            activeKcal: normalCompKcal,
+            cutPerDay: partyBudgetForDiet.cutPerDay,
+            extraKcal: partyBudgetForDiet.extraKcal
+          }
+        : null);
+    const dPlans = getDietPlans(rec, plan, dietPartyOpts);
     const activeW = wPlans.find(p => p.id === state.settings.selectedWorkout) || wPlans[0];
     const activeD = dPlans.find(p => p.id === state.settings.selectedDiet) || dPlans[0];
     document.getElementById('activeWorkoutTitle').textContent = activeW.title.replace(/^\d+\.\s*/, '');
@@ -2037,12 +2140,33 @@
           <div class="rounded-xl bg-emerald-50/70 border border-emerald-100 p-3 text-xs text-slate-700 leading-relaxed">
             <strong class="text-emerald-800">Vì sao phù hợp với bạn:</strong> ${linkifyGlossary(p.why)}
           </div>
+          ${dietPartyOpts ? `
+          <div class="rounded-xl bg-slate-100 p-1 grid grid-cols-2 gap-1 text-xs font-bold">
+            <button type="button" data-diet-mode="normal" class="py-2 px-2 rounded-lg transition active:scale-[0.98] ${activePartyView === 'normal' ? 'bg-white text-emerald-800 shadow-sm' : 'text-slate-600 hover:text-slate-800'}">
+              Ngày không tiệc<br><span class="text-[10px] font-semibold opacity-80">${normalCompKcal.toLocaleString('vi-VN')} kcal (−${partyBudgetForDiet.cutPerDay})</span>
+            </button>
+            <button type="button" data-diet-mode="party" class="py-2 px-2 rounded-lg transition active:scale-[0.98] ${activePartyView === 'party' ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:text-slate-800'}">
+              🎉 Ngày có tiệc<br><span class="text-[10px] font-semibold opacity-90">${partyOtherMealsKcal.toLocaleString('vi-VN')} kcal ngoài tiệc</span>
+            </button>
+          </div>
+          ${activePartyView === 'party' ? `
+          <div class="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] text-amber-900 leading-relaxed">
+            <strong>Thực đơn KHÔNG bao gồm bữa tiệc:</strong> Đã trừ sẵn 1 bữa chính (~${replacedDinnerKcal.toLocaleString('vi-VN')} kcal). Tổng bữa tiệc dự trù: <strong>~${(replacedDinnerKcal + partyBudgetForDiet.extraKcal).toLocaleString('vi-VN')} kcal</strong>.
+          </div>` : `
+          <div class="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-[11px] text-emerald-900 leading-relaxed">
+            <strong>Thực đơn ngày bù trừ:</strong> Đã tự động giảm <strong>${partyBudgetForDiet.cutPerDay.toLocaleString('vi-VN')} kcal/ngày</strong> để cân bằng với ${partyBudgetForDiet.partyCount} ngày tiệc trong tuần.
+          </div>`}` : ''}
           <div class="space-y-1.5 text-xs">
-            <div class="font-bold text-slate-800">Thực đơn gợi ý trong ngày (bấm vào bữa để đổi món):</div>
+            <div class="font-bold text-slate-800">${activePartyView === 'party' ? 'Các bữa ăn còn lại trong ngày có tiệc (không tính tiệc):' : 'Thực đơn gợi ý trong ngày (bấm vào bữa để đổi món):'}</div>
             <div class="space-y-1.5">
               ${p.meals.map((m, idx) => {
                 const sw = getSwap('diet', p.id + '_' + idx);
                 return `
+                ${(activePartyView === 'party' && idx === 3) ? `
+                <div class="w-full text-left rounded-xl bg-amber-50 border border-amber-300 px-3 py-2.5 flex items-start gap-2">
+                  <span class="text-base leading-none shrink-0 mt-0.5">🎉</span>
+                  <span class="text-amber-900 leading-relaxed font-medium">${m}</span>
+                </div>` : `
                 <button type="button" data-open-dswap="${p.id}|${idx}" class="w-full text-left rounded-xl ${sw ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-slate-200/80 hover:border-emerald-300 hover:bg-emerald-50/40'} border px-3 py-2.5 transition active:scale-[0.99]">
                   <div class="flex items-start justify-between gap-2">
                     <div class="flex items-start gap-2 min-w-0">
@@ -2052,7 +2176,7 @@
                     <span class="shrink-0 px-1.5 py-0.5 rounded-md text-[10px] font-bold ${sw ? 'bg-emerald-700 text-white' : 'bg-white border border-slate-200 text-emerald-700'}">⇄ ${sw ? 'Đã đổi' : 'Đổi'}</span>
                   </div>
                   ${sw ? `<div class="mt-1.5 text-[11px] font-semibold text-emerald-800 bg-white/80 rounded-lg px-2 py-1">↳ Đã đổi: ${sw.summary}</div>` : ''}
-                </button>`;
+                </button>`}`;
               }).join('')}
             </div>
           </div>
@@ -2080,6 +2204,12 @@
         showToast('Đã cập nhật hướng ăn uống của bạn!', 'success');
       });
     });
+    document.querySelectorAll('[data-diet-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        partyDietViewMode = btn.getAttribute('data-diet-mode');
+        renderAll();
+      });
+    });
     document.querySelectorAll('[data-open-wswap]').forEach(btn => {
       btn.addEventListener('click', () => {
         const [planId, idxStr] = btn.getAttribute('data-open-wswap').split('|');
@@ -2101,9 +2231,10 @@
       });
     });
 
-    // Upgrade #1 & #2: Render hero progress bar, 2-scan compare, and daily ring/streak
+    // Upgrade #1 & #2: Render hero progress bar, 2-scan compare, daily ring/streak & party calorie redistributor
     renderProgressAndCompare(rec, prev, plan);
     renderDailyRing(plan, activeD, activeW);
+    renderPartyCalorieCard(plan);
 
     // History table
     renderHistory();
@@ -2111,6 +2242,249 @@
 
     if (window.lucide && typeof window.lucide.createIcons === 'function') {
       window.lucide.createIcons();
+    }
+  }
+
+  const PARTY_DAY_NAMES = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+  const PARTY_DAY_FULL = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
+
+  function getPartyPlan() {
+    const u = getActiveUser();
+    if (!u.partyPlan || typeof u.partyPlan !== 'object') {
+      u.partyPlan = { days: [], extraKcal: 600, label: '' };
+    }
+    if (!Array.isArray(u.partyPlan.days)) u.partyPlan.days = [];
+    u.partyPlan.days = Array.from(new Set(u.partyPlan.days.filter(d => Number.isInteger(d) && d >= 0 && d <= 6))).sort((a, b) => a - b);
+    u.partyPlan.extraKcal = Math.max(100, Math.min(2500, Number(u.partyPlan.extraKcal) || 600));
+    if (typeof u.partyPlan.label !== 'string') u.partyPlan.label = '';
+    return u.partyPlan;
+  }
+
+  function computeWeeklyPartyBudget(plan) {
+    const base = plan.targetCalories;
+    const weeklyTotal = base * 7;
+    const pp = getPartyPlan();
+    const partySet = new Set(pp.days);
+    const partyCount = partySet.size;
+    const normalCount = 7 - partyCount;
+    const gender = (state && state.settings && state.settings.gender === 'female') ? 'female' : 'male';
+    const minSafe = gender === 'female' ? 1200 : 1400;
+
+    if (partyCount === 0) {
+      return {
+        hasParty: false, base, weeklyTotal, extraKcal: pp.extraKcal,
+        partyCount: 0, normalCount: 7, cutPerDay: 0, totalExtra: 0,
+        minSafe, isTooLow: false, allDaysParty: false,
+        perDay: PARTY_DAY_NAMES.map((short, idx) => ({ idx, short, full: PARTY_DAY_FULL[idx], isParty: false, kcal: base, delta: 0 }))
+      };
+    }
+    if (normalCount <= 0) {
+      return {
+        hasParty: true, base, weeklyTotal, extraKcal: pp.extraKcal,
+        partyCount, normalCount: 0, cutPerDay: 0, totalExtra: partyCount * pp.extraKcal,
+        minSafe, isTooLow: true, allDaysParty: true,
+        perDay: PARTY_DAY_NAMES.map((short, idx) => ({ idx, short, full: PARTY_DAY_FULL[idx], isParty: true, kcal: base + pp.extraKcal, delta: pp.extraKcal }))
+      };
+    }
+
+    const totalExtra = partyCount * pp.extraKcal;
+    const cutPerDay = Math.round(totalExtra / normalCount);
+    const normalKcal = Math.max(0, base - cutPerDay);
+    const isTooLow = normalKcal < minSafe;
+
+    const perDay = PARTY_DAY_NAMES.map((short, idx) => {
+      const isParty = partySet.has(idx);
+      return {
+        idx, short, full: PARTY_DAY_FULL[idx], isParty,
+        kcal: isParty ? base + pp.extraKcal : normalKcal,
+        delta: isParty ? pp.extraKcal : -cutPerDay
+      };
+    });
+
+    return {
+      hasParty: true, base, weeklyTotal, extraKcal: pp.extraKcal,
+      partyCount, normalCount, cutPerDay, totalExtra,
+      minSafe, isTooLow, allDaysParty: false, perDay
+    };
+  }
+
+  function renderPartyCalorieCard(plan) {
+    const wrap = document.getElementById('partyCalorieCard');
+    if (!wrap) return;
+    const pp = getPartyPlan();
+    const b = computeWeeklyPartyBudget(plan);
+    const todayDow = (new Date().getDay() + 6) % 7; // 0=T2 ... 6=CN
+    const presets = [
+      { kcal: 300, label: 'Nhẹ (+300)' },
+      { kcal: 500, label: 'Vừa (+500)' },
+      { kcal: 700, label: 'Lớn (+700)' },
+      { kcal: 1000, label: 'Buffet (+1.000)' }
+    ];
+    const maxBarKcal = Math.max(b.base + b.extraKcal, b.base * 1.15);
+
+    wrap.innerHTML = `
+      <div class="flex flex-wrap items-start justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="text-base font-bold text-slate-900 flex items-center gap-1.5">
+            <span>🎉</span> Ăn tiệc thông minh (tự chia lại calo tuần)
+          </h3>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Chọn ngày có tiệc — app tự <strong>giảm nhẹ calo các ngày còn lại</strong> để tổng calo cả tuần vẫn đúng <strong>${b.weeklyTotal.toLocaleString('vi-VN')} kcal</strong>.
+          </p>
+        </div>
+        ${b.hasParty ? `<button type="button" id="resetPartyBtn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 text-xs font-bold transition shrink-0">Xóa lịch tiệc</button>` : ''}
+      </div>
+
+      <!-- 1-tap weekday selector -->
+      <div class="space-y-2">
+        <div class="text-xs font-bold text-slate-700">1. Chạm để chọn ngày ăn tiệc trong tuần:</div>
+        <div class="grid grid-cols-7 gap-1.5">
+          ${b.perDay.map(d => {
+            const isToday = d.idx === todayDow;
+            return `
+            <button type="button" data-party-day="${d.idx}" class="relative py-2.5 px-1 rounded-xl border text-center transition active:scale-95 min-h-[54px] flex flex-col items-center justify-center gap-0.5 ${
+              d.isParty
+                ? 'bg-amber-500 border-amber-500 text-white shadow-sm font-extrabold'
+                : isToday
+                  ? 'bg-brand-50 border-brand-400 text-brand-800 font-bold'
+                  : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-amber-300 font-semibold'
+            }">
+              <span class="text-xs leading-none">${d.short}</span>
+              <span class="text-[10px] leading-none opacity-90">${d.isParty ? '🎉' : (isToday ? 'Hôm nay' : '·')}</span>
+            </button>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <!-- Extra kcal preset & custom -->
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold text-slate-700">2. Dự kiến ăn dư thêm mỗi buổi tiệc:</span>
+          <div class="flex items-center gap-1.5">
+            <input type="number" id="partyExtraInput" min="100" max="2500" step="50" value="${pp.extraKcal}" class="w-24 rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-bold text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+            <span class="text-xs font-semibold text-slate-500">kcal/ngày</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          ${presets.map(p => `
+            <button type="button" data-party-preset="${p.kcal}" class="px-3 py-1.5 rounded-full text-xs font-bold border transition active:scale-95 ${
+              pp.extraKcal === p.kcal
+                ? 'bg-amber-100 border-amber-400 text-amber-900'
+                : 'bg-white border-slate-200 text-slate-600 hover:border-amber-300'
+            }">${p.label}</button>
+          `).join('')}
+        </div>
+      </div>
+
+      <!-- Optional short note -->
+      <div>
+        <input type="text" id="partyLabelInput" maxlength="60" value="${pp.label.replace(/"/g, '&quot;')}" placeholder="Ghi chú nhanh (không bắt buộc): VD: Đám cưới, liên hoan công ty..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400">
+      </div>
+
+      ${b.hasParty ? (
+        b.allDaysParty
+          ? `<div class="rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-800 font-semibold">Bạn đang chọn cả 7 ngày đều ăn tiệc nên không còn ngày thường để bù trừ. Hãy bỏ chọn ít nhất 1–2 ngày nhé!</div>`
+          : `
+          <!-- Live summary + 7-day bar breakdown -->
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="font-bold text-slate-800">
+                ${b.partyCount} ngày tiệc <span class="text-amber-600">(+${b.extraKcal.toLocaleString('vi-VN')} kcal)</span>
+                · ${b.normalCount} ngày thường <span class="text-emerald-700">(−${b.cutPerDay.toLocaleString('vi-VN')} kcal/ngày)</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Tổng tuần giữ nguyên ✓</span>
+            </div>
+
+            <div class="space-y-1.5">
+              ${b.perDay.map(d => {
+                const pct = Math.max(12, Math.min(100, Math.round((d.kcal / maxBarKcal) * 100)));
+                const isToday = d.idx === todayDow;
+                return `
+                <div class="flex items-center gap-2 text-[11px]">
+                  <span class="w-8 font-bold shrink-0 ${isToday ? 'text-brand-700' : 'text-slate-600'}">${d.short}${isToday ? '•' : ''}</span>
+                  <div class="flex-1 h-5 rounded-full bg-slate-200/70 overflow-hidden relative">
+                    <div class="h-full rounded-full transition-all duration-300 ${d.isParty ? 'bg-amber-500' : 'bg-emerald-600'}" style="width: ${pct}%"></div>
+                  </div>
+                  <span class="w-28 text-right font-bold shrink-0 ${d.isParty ? 'text-amber-700' : 'text-emerald-800'}">
+                    ${d.kcal.toLocaleString('vi-VN')} <span class="font-medium text-[10px] opacity-80">(${d.delta > 0 ? '+' : '−'}${Math.abs(d.delta)})</span>
+                  </span>
+                </div>`;
+              }).join('')}
+            </div>
+
+            ${b.isTooLow ? `
+              <div class="rounded-xl bg-rose-50 border border-rose-200 p-2.5 text-[11px] text-rose-800 leading-relaxed">
+                <strong>Lưu ý an toàn:</strong> Ngày thường đang giảm xuống dưới ngưỡng an toàn (<strong>${b.minSafe.toLocaleString('vi-VN')} kcal</strong>). Thay vì cắt ăn quá sâu, bạn có thể giảm bớt số buổi tiệc/mức dư calo, hoặc <strong>đi bộ nhanh thêm 30–45 phút</strong> vào ngày sau tiệc (~200–300 kcal).
+              </div>
+            ` : `
+              <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-2.5 text-[11px] text-emerald-800 leading-relaxed">
+                <strong>Mẹo nhẹ nhàng:</strong> Trước khi đi tiệc, uống 1 ly nước lớn và ăn trước ít rau/đạm để đỡ đói cồn cào — vẫn vui trọn buổi tiệc mà vẫn giữ cơ và giảm mỡ đều đặn!
+              </div>
+            `}
+          </div>`
+      ) : `
+        <div class="rounded-xl bg-slate-50 border border-dashed border-slate-200 px-3 py-2.5 text-xs text-slate-500">
+          Chưa có ngày tiệc nào trong tuần — mọi ngày ăn đều theo mức mục tiêu <strong>${b.base.toLocaleString('vi-VN')} kcal/ngày</strong>.
+        </div>
+      `}
+    `;
+
+    // Wire events
+    wrap.querySelectorAll('[data-party-day]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-party-day'));
+        const cur = getPartyPlan();
+        const pos = cur.days.indexOf(idx);
+        if (pos >= 0) cur.days.splice(pos, 1);
+        else cur.days.push(idx);
+        cur.days.sort((a, b) => a - b);
+        saveState();
+        renderAll();
+      });
+    });
+
+    wrap.querySelectorAll('[data-party-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cur = getPartyPlan();
+        cur.extraKcal = Number(btn.getAttribute('data-party-preset')) || 600;
+        saveState();
+        renderAll();
+      });
+    });
+
+    const extraInput = document.getElementById('partyExtraInput');
+    if (extraInput) {
+      extraInput.addEventListener('change', () => {
+        const cur = getPartyPlan();
+        const v = Number(extraInput.value);
+        if (!Number.isNaN(v) && v >= 100 && v <= 2500) {
+          cur.extraKcal = Math.round(v);
+          saveState();
+          renderAll();
+        }
+      });
+    }
+
+    const labelInput = document.getElementById('partyLabelInput');
+    if (labelInput) {
+      labelInput.addEventListener('change', () => {
+        const cur = getPartyPlan();
+        cur.label = labelInput.value.trim();
+        saveState();
+      });
+    }
+
+    const resetBtn = document.getElementById('resetPartyBtn');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        const cur = getPartyPlan();
+        cur.days = [];
+        cur.label = '';
+        partyDietViewMode = null;
+        saveState();
+        renderAll();
+        showToast('Đã xóa lịch ăn tiệc trong tuần — quay về mức calo đều.', 'success');
+      });
     }
   }
 
