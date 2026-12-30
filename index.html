@@ -119,6 +119,53 @@
     .safe-bottom-bar {
       padding-bottom: max(0.55rem, env(safe-area-inset-bottom, 0px));
     }
+    /* #1 Floating Pill Bottom Nav */
+    #mobileNav {
+      bottom: max(0.55rem, env(safe-area-inset-bottom, 0px)) !important;
+      left: 0.75rem !important;
+      right: 0.75rem !important;
+      border-radius: 1.25rem !important;
+      border: 1px solid rgba(226, 232, 240, 0.9) !important;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14) !important;
+      padding: 0.35rem 0.3rem !important;
+    }
+    html.dark #mobileNav {
+      background: rgba(15, 23, 42, 0.88) !important;
+      border-color: rgba(51, 65, 85, 0.9) !important;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5) !important;
+    }
+    .pb-safe {
+      padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    /* #5 Per-User Accent Theme (Thuận = sporty blue/teal, Dung = soft rose/emerald) */
+    :root { --accent-main: #0f766e; --accent-soft: #ccfbf1; }
+    html[data-user-theme="male"] { --accent-main: #0369a1; --accent-soft: #e0f2fe; }
+    html[data-user-theme="female"] { --accent-main: #be185d; --accent-soft: #fce7f3; }
+    .tab-btn.active { background-color: var(--accent-main) !important; color: #ffffff !important; }
+    .nav-item.active { color: var(--accent-main) !important; }
+    .nav-item.active .nav-icon-wrap { background-color: var(--accent-soft) !important; }
+    html.dark .nav-item.active .nav-icon-wrap { background-color: rgba(255,255,255,0.12) !important; }
+    #dailyRingCircle { stroke: var(--accent-main); }
+    #quickFabBtn { background-color: var(--accent-main); }
+
+    /* #3 Subtle Confetti Celebration */
+    .confetti-piece {
+      position: fixed;
+      top: -12px;
+      width: 9px;
+      height: 14px;
+      border-radius: 3px;
+      z-index: 9999;
+      pointer-events: none;
+      animation: confettiFall 1.85s ease-in forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateY(105vh) rotate(560deg); opacity: 0; }
+    }
+
     .glossary-term {
       border-bottom: 1.5px dashed #0d9488;
       color: #0f766e;
@@ -195,6 +242,37 @@
   </style>
 </head>
 <body class="min-h-screen">
+
+  <!-- #11 Quick Action FAB (+) -->
+  <div id="quickFabWrap" class="fixed right-4 z-40" style="bottom: calc(5.2rem + env(safe-area-inset-bottom, 0px));">
+    <div id="quickFabMenu" class="hidden mb-2.5 flex flex-col items-end gap-2 fade-in">
+      <button type="button" data-fab="weight" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-lg text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2 active:scale-95">
+        <span>⚡</span> Ghi cân nặng
+      </button>
+      <button type="button" data-fab="water" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-lg text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2 active:scale-95">
+        <span>💧</span> +250ml nước
+      </button>
+      <button type="button" data-fab="party" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-lg text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2 active:scale-95">
+        <span>🎉</span> Thêm ngày tiệc
+      </button>
+    </div>
+    <button type="button" id="quickFabBtn" title="Thao tác nhanh" class="w-12 h-12 rounded-full text-white shadow-xl flex items-center justify-center text-2xl font-bold leading-none transition active:scale-90 ml-auto">
+      +
+    </button>
+  </div>
+
+  <!-- #19 Progress Card Preview Modal -->
+  <div id="progressCardModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-900">Ảnh tóm tắt tiến độ</h3>
+        <button type="button" id="closeProgressCardModal" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+      <img id="progressCardImg" src="" alt="Progress Card" class="w-full rounded-xl border border-slate-200">
+      <p class="text-[11px] text-slate-500 text-center">Nhấn giữ ảnh để lưu về máy hoặc bấm nút tải xuống bên dưới.</p>
+      <a id="downloadProgressCardLink" download="FitScan-Tien-Do.png" href="#" class="block w-full py-2.5 rounded-xl bg-slate-900 text-white text-center text-xs font-bold">Tải ảnh PNG</a>
+    </div>
+  </div>
 
   <!-- Toast notification -->
   <div id="toast" style="top: max(1rem, calc(env(safe-area-inset-top, 0px) + 0.5rem));" class="fixed left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-3 rounded-2xl shadow-xl text-sm font-semibold text-white bg-slate-900/95 transition-all max-w-[92vw] text-center"></div>
@@ -377,15 +455,48 @@
         </div>
       </div>
 
-      <!-- Upgrade #2: Quick Comparison Between Latest 2 Scans -->
+      <!-- #7 Plateau Detector Alert -->
+      <div id="plateauCard" class="hidden glass-card p-3.5 sm:p-4 border border-amber-300 bg-amber-50/80 text-xs text-amber-900 space-y-1">
+        <div class="font-bold flex items-center gap-1.5"><span>⚠️</span> Cân nặng đang chững lại gần đây</div>
+        <p id="plateauText" class="leading-relaxed"></p>
+      </div>
+
+      <!-- Upgrade #2: Quick Comparison Between Latest 2 Scans + Trend Arrows + #19 Export Card -->
       <div id="scanCompareCard" class="glass-card p-4 space-y-2.5 hidden">
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
           <h2 class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-1.5">
             <i data-lucide="git-compare" class="w-4 h-4 text-brand-600"></i> So sánh 2 lần đo gần nhất
           </h2>
-          <span id="scanCompareDates" class="text-[11px] text-slate-500 font-medium"></span>
+          <div class="flex items-center gap-2">
+            <span id="scanCompareDates" class="text-[11px] text-slate-500 font-medium"></span>
+            <button type="button" id="exportProgressCardBtn" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold transition active:scale-95 flex items-center gap-1">
+              <i data-lucide="image-down" class="w-3.5 h-3.5"></i> Xuất ảnh
+            </button>
+          </div>
         </div>
         <div id="scanCompareGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs"></div>
+      </div>
+
+      <!-- #4 Color-Zone Range Bars -->
+      <div id="rangeBarsCard" class="glass-card p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-1.5">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-brand-600"></i> Vùng sức khỏe các chỉ số chính
+          </h2>
+          <span class="text-[10px] font-semibold text-slate-500">Thấp · Chuẩn · Cao</span>
+        </div>
+        <div id="rangeBarsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
+      </div>
+
+      <!-- #16 This Week vs Last Week Summary -->
+      <div id="weekCompareCard" class="glass-card p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-1.5">
+            <i data-lucide="calendar-range" class="w-4 h-4 text-brand-600"></i> Tuần này vs tuần trước
+          </h2>
+          <span class="text-[10px] font-semibold text-slate-500">7 ngày gần nhất</span>
+        </div>
+        <div id="weekCompareGrid" class="grid grid-cols-3 gap-2 text-xs"></div>
       </div>
 
       <!-- Upgrade #1 & #4: Daily Checklist Ring + 1-Tap Water Controls -->
@@ -413,8 +524,15 @@
           </div>
         </div>
 
-        <!-- Upgrade #2: Smart "Hôm nay làm gì" inline actions -->
-        <div class="pt-3 border-t border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs" id="todaySmartActions"></div>
+        <!-- #9 "Hôm nay bận / mệt" 1-tap toggle -->
+        <div class="pt-2.5 border-t border-slate-200/80 flex items-center justify-between gap-2 flex-wrap">
+          <span class="text-[11px] font-bold text-slate-600">Tick nhanh bài tập &amp; món đã ăn hôm nay:</span>
+          <button type="button" id="busyModeBtn" class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition active:scale-95 bg-slate-50 border-slate-200 text-slate-600">
+            😌 Hôm nay bận/mệt (15p nhẹ)
+          </button>
+        </div>
+        <!-- Upgrade #2 + Today full checklist: workout + all meals -->
+        <div class="grid grid-cols-1 gap-2 text-xs" id="todaySmartActions"></div>
       </div>
 
       <!-- Daily Water Tracker (Interactive) -->
@@ -424,7 +542,7 @@
             <h2 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-1.5">
               <i data-lucide="glass-water" class="w-4 h-4 text-sky-500"></i> Nhắc uống nước hôm nay
             </h2>
-            <p class="text-xs text-slate-500">Lượng nước trên cân đang thấp — mỗi ly = 250ml. Bấm để đánh dấu.</p>
+            <p class="text-xs text-slate-500">Mỗi ly = 250ml. Bấm để đánh dấu. <span id="waterPaceHint" class="font-semibold text-sky-700"></span></p>
           </div>
           <div class="flex items-center gap-2">
             <span class="text-sm font-bold text-sky-600" id="waterProgressText">0 / 2800 ml</span>
@@ -4347,13 +4465,14 @@ LBM (kg):`;
 
   function renderDailyRing(plan, activeDietPlan) {
     const log = getUserDailyLog(getTodayIso());
-    const totalMeals = (activeDietPlan && activeDietPlan.meals) ? activeDietPlan.meals.length : 4;
+    const countableMeals = (activeDietPlan && activeDietPlan.meals)
+      ? activeDietPlan.meals.map((t, idx) => ({ t, idx })).filter(x => !/^Bữa tiệc\s*\(/i.test(x.t))
+      : [];
+    const totalMeals = countableMeals.length > 0 ? countableMeals.length : 4;
     let mealsDone = 0;
-    if (activeDietPlan && activeDietPlan.meals) {
-      activeDietPlan.meals.forEach((_, idx) => {
-        if (log.meals && log.meals[activeDietPlan.id + '_' + idx]) mealsDone++;
-      });
-    }
+    countableMeals.forEach(({ idx }) => {
+      if (log.meals && log.meals[activeDietPlan.id + '_' + idx]) mealsDone++;
+    });
     const workoutDone = (log.workouts && Object.values(log.workouts).some(Boolean)) ? 1 : 0;
     const waterPct = Math.min(1, (state.waterLog.cups || 0) / Math.max(1, plan.totalCups));
     const overallPct = Math.round(((mealsDone / Math.max(1, totalMeals)) * 0.45 + workoutDone * 0.25 + waterPct * 0.30) * 100);
@@ -4413,11 +4532,171 @@ LBM (kg):`;
       const diff = Number((Number(m.cur) - Number(m.old)).toFixed(2));
       const good = diff === 0 ? null : (m.goodDown ? diff < 0 : diff > 0);
       const cls = good === null ? 'text-slate-600' : (good ? 'text-emerald-600' : 'text-rose-600');
+      const arrow = diff === 0 ? '→ ' : (diff < 0 ? '↓ ' : '↑ ');
       return `<div class="rounded-xl bg-slate-50 border border-slate-200/70 p-2.5 text-center">
         <div class="text-[10px] text-slate-500 font-medium">${m.label}</div>
-        <div class="text-xs font-extrabold ${cls} mt-0.5">${diff > 0 ? '+' : ''}${diff}${m.unit}</div>
+        <div class="text-xs font-extrabold ${cls} mt-0.5">${arrow}${diff > 0 ? '+' : ''}${diff}${m.unit}</div>
       </div>`;
     }).join('');
+
+    renderRangeBars(rec);
+    renderPlateauAlert(sorted);
+    renderGoalEtaDate(sorted, plan);
+    renderWeekComparison(sorted, plan);
+    renderWaterPaceHint(plan);
+    applyUserAccentTheme();
+  }
+
+  function applyUserAccentTheme() {
+    const u = getActiveUser();
+    document.documentElement.setAttribute('data-user-theme', u.gender === 'female' ? 'female' : 'male');
+  }
+
+  function launchConfetti() {
+    const colors = ['#0f766e', '#0ea5e9', '#f59e0b', '#ec4899', '#10b981', '#8b5cf6'];
+    for (let i = 0; i < 28; i++) {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.left = (Math.random() * 100) + 'vw';
+      el.style.backgroundColor = colors[i % colors.length];
+      el.style.animationDelay = (Math.random() * 0.35) + 's';
+      el.style.animationDuration = (1.4 + Math.random() * 0.8) + 's';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2500);
+    }
+  }
+
+  function renderRangeBars(rec) {
+    const grid = document.getElementById('rangeBarsGrid');
+    if (!grid || !rec) return;
+    const isFemale = state.settings.gender === 'female';
+    const items = [
+      { label: 'BMI', val: rec.bmi, min: 15, max: 35, unit: '', statusFn: v => v < 18.5 ? 'Thấp' : (v <= 23 ? 'Chuẩn' : 'Cao') },
+      { label: 'Tỷ lệ mỡ', val: rec.fatPct, min: 8, max: isFemale ? 42 : 35, unit: '%', statusFn: v => v < (isFemale ? 20 : 12) ? 'Thấp' : (v <= (isFemale ? 28 : 20) ? 'Chuẩn' : 'Cao') },
+      { label: 'Mỡ nội tạng', val: rec.visceral, min: 1, max: 20, unit: '', statusFn: v => v <= 9 ? 'Chuẩn' : (v <= 14 ? 'Hơi cao' : 'Cao') },
+      { label: 'Lượng nước', val: rec.waterPct, min: 40, max: 70, unit: '%', goodHigh: true, statusFn: v => v < (isFemale ? 45 : 55) ? 'Thấp' : 'Đủ' }
+    ].filter(x => x.val !== null && x.val !== undefined && !Number.isNaN(Number(x.val)));
+
+    grid.innerHTML = items.map(it => {
+      const v = Number(it.val);
+      const pct = Math.max(4, Math.min(96, ((v - it.min) / (it.max - it.min)) * 100));
+      const st = it.statusFn(v);
+      const badgeCls = st === 'Chuẩn' || st === 'Đủ' ? 'bg-emerald-100 text-emerald-800' : (st === 'Thấp' ? 'bg-sky-100 text-sky-800' : 'bg-amber-100 text-amber-800');
+      const grad = it.goodHigh
+        ? 'bg-gradient-to-r from-amber-400 via-emerald-500 to-sky-500'
+        : 'bg-gradient-to-r from-sky-400 via-emerald-500 to-rose-500';
+      return `
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-bold text-slate-700">${it.label}: <span class="text-slate-900">${v}${it.unit}</span></span>
+            <span class="px-1.5 py-0.5 rounded-md font-bold text-[10px] ${badgeCls}">${st}</span>
+          </div>
+          <div class="relative h-2.5 rounded-full ${grad}">
+            <span class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-white border-2 border-slate-900 shadow" style="left:${pct}%"></span>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function renderPlateauAlert(sorted) {
+    const card = document.getElementById('plateauCard');
+    const txt = document.getElementById('plateauText');
+    if (!card || !txt) return;
+    if (sorted.length < 2) { card.classList.add('hidden'); return; }
+    const latest = sorted[sorted.length - 1];
+    const latestTime = new Date(latest.date).getTime();
+    const older = sorted.slice(0, -1).filter(r => (latestTime - new Date(r.date).getTime()) >= 10 * 86400000);
+    if (older.length === 0) { card.classList.add('hidden'); return; }
+    const ref = older[older.length - 1];
+    const diffDays = Math.round((latestTime - new Date(ref.date).getTime()) / 86400000);
+    const diffKg = Math.abs(Number(latest.weight) - Number(ref.weight));
+    if (diffDays >= 10 && diffKg < 0.3) {
+      txt.textContent = `Trong ${diffDays} ngày (${formatDateVN(ref.date)} → ${formatDateVN(latest.date)}), cân nặng chỉ lệch ${diffKg.toFixed(2)} kg. Mẹo nhỏ: thử tăng thêm ~1.500 bước đi bộ/ngày, ngủ đủ 7 tiếng và rà lại đồ uống/nước chấm nhiều đường nhé!`;
+      card.classList.remove('hidden');
+    } else {
+      card.classList.add('hidden');
+    }
+  }
+
+  function renderGoalEtaDate(sorted, plan) {
+    const el = document.getElementById('targetWeightNote');
+    if (!el) return;
+    if (plan.kgToLose <= 0) {
+      el.textContent = `Đã chạm mốc lý tưởng (~${plan.idealWeight} kg)!`;
+      return;
+    }
+    let weeksEst = plan.weeksToGoal;
+    if (sorted.length >= 2) {
+      const latest = sorted[sorted.length - 1];
+      const windowRecs = sorted.filter(r => (new Date(latest.date) - new Date(r.date)) <= 35 * 86400000);
+      const first = windowRecs.length >= 2 ? windowRecs[0] : sorted[0];
+      const days = Math.max(1, (new Date(latest.date) - new Date(first.date)) / 86400000);
+      const kgLost = Number(first.weight) - Number(latest.weight);
+      const ratePerWeek = (kgLost / days) * 7;
+      if (days >= 7 && ratePerWeek >= 0.15 && ratePerWeek <= 2.0) {
+        weeksEst = Math.ceil(plan.kgToLose / ratePerWeek);
+      }
+    }
+    const eta = new Date();
+    eta.setDate(eta.getDate() + Math.max(1, weeksEst) * 7);
+    const etaStr = `${String(eta.getDate()).padStart(2,'0')}/${String(eta.getMonth()+1).padStart(2,'0')}/${eta.getFullYear()}`;
+    el.textContent = `Mốc ~${plan.idealWeight} kg · Dự kiến ${etaStr}`;
+  }
+
+  function renderWaterPaceHint(plan) {
+    const el = document.getElementById('waterPaceHint');
+    if (!el) return;
+    const h = new Date().getHours();
+    const total = Math.max(1, plan.totalCups);
+    const frac = h <= 7 ? 0.1 : (h >= 21 ? 1 : (h - 7) / 14);
+    const suggested = Math.max(1, Math.min(total, Math.round(total * frac)));
+    const cur = state.waterLog.cups || 0;
+    el.textContent = cur >= suggested
+      ? `(${h}h: đang đúng tiến độ ${cur}/${suggested} ly ✓)`
+      : `(${h}h: gợi ý nên đủ ~${suggested}/${total} ly)`;
+  }
+
+  function renderWeekComparison(sorted, plan) {
+    const grid = document.getElementById('weekCompareGrid');
+    if (!grid) return;
+    const u = getActiveUser();
+    const logs = u.dailyLogs || {};
+    const now = new Date();
+    const calcWeek = (offsetDays) => {
+      let workouts = 0;
+      const weights = [];
+      for (let i = offsetDays; i < offsetDays + 7; i++) {
+        const d = new Date(now);
+        d.setDate(now.getDate() - i);
+        const iso = d.toISOString().slice(0, 10);
+        const log = logs[iso];
+        if (log && log.workouts && Object.values(log.workouts).some(Boolean)) workouts++;
+        const recOnDay = sorted.find(r => r.date === iso);
+        if (recOnDay && recOnDay.weight) weights.push(Number(recOnDay.weight));
+      }
+      const avgW = weights.length > 0 ? (weights.reduce((a,b) => a+b, 0) / weights.length).toFixed(1) : null;
+      return { workouts, avgW };
+    };
+    const thisW = calcWeek(0);
+    const prevW = calcWeek(7);
+    const wPct = Math.min(100, Math.round(((state.waterLog.cups || 0) / Math.max(1, plan.totalCups)) * 100));
+    const woDiff = thisW.workouts - prevW.workouts;
+    grid.innerHTML = `
+      <div class="rounded-xl bg-slate-50 border border-slate-200/70 p-2.5 text-center">
+        <div class="text-[10px] text-slate-500 font-medium">Buổi tập tuần</div>
+        <div class="text-sm font-extrabold text-slate-900 mt-0.5">${thisW.workouts} buổi</div>
+        <div class="text-[10px] font-semibold ${woDiff >= 0 ? 'text-emerald-600' : 'text-amber-600'}">${woDiff >= 0 ? '+' : ''}${woDiff} vs tuần trước</div>
+      </div>
+      <div class="rounded-xl bg-slate-50 border border-slate-200/70 p-2.5 text-center">
+        <div class="text-[10px] text-slate-500 font-medium">Uống nước hôm nay</div>
+        <div class="text-sm font-extrabold text-sky-600 mt-0.5">${wPct}%</div>
+        <div class="text-[10px] text-slate-500">${state.waterLog.cups || 0}/${plan.totalCups} ly</div>
+      </div>
+      <div class="rounded-xl bg-slate-50 border border-slate-200/70 p-2.5 text-center">
+        <div class="text-[10px] text-slate-500 font-medium">Cân TB tuần</div>
+        <div class="text-sm font-extrabold text-slate-900 mt-0.5">${thisW.avgW ? thisW.avgW + ' kg' : '—'}</div>
+        <div class="text-[10px] text-slate-500">${prevW.avgW ? 'Trước: ' + prevW.avgW + ' kg' : 'Chưa đủ data'}</div>
+      </div>`;
   }
 
   function applyTheme(mode) {
@@ -4446,22 +4725,28 @@ LBM (kg):`;
     if (mealCb) {
       e.preventDefault();
       e.stopPropagation();
-      const key = mealCb.getAttribute('data-check-meal');
+      const rawKey = mealCb.getAttribute('data-check-meal') || '';
+      const key = rawKey.replace('|', '_');
       const log = getUserDailyLog(getTodayIso());
+      if (!log.meals || typeof log.meals !== 'object') log.meals = {};
       log.meals[key] = !log.meals[key];
       saveState();
       renderAll();
+      showToast(log.meals[key] ? 'Đã đánh dấu hoàn tất bữa ăn ✓' : 'Đã bỏ tick bữa ăn.', 'success');
       return;
     }
     const woCb = e.target.closest && e.target.closest('[data-check-workout]');
     if (woCb) {
       e.preventDefault();
       e.stopPropagation();
-      const key = woCb.getAttribute('data-check-workout');
+      const rawKey = woCb.getAttribute('data-check-workout') || '';
+      const key = rawKey.replace('|', '_');
       const log = getUserDailyLog(getTodayIso());
+      if (!log.workouts || typeof log.workouts !== 'object') log.workouts = {};
       log.workouts[key] = !log.workouts[key];
       saveState();
       renderAll();
+      showToast(log.workouts[key] ? 'Đã hoàn thành buổi tập hôm nay ✓' : 'Đã bỏ tick bài tập.', 'success');
     }
   }, true);
 
@@ -4564,44 +4849,194 @@ LBM (kg):`;
     return Math.min(3, mealsCount - 1);
   }
 
-  // Override renderDailyRing to also render Smart "Hôm nay làm gì" inline actions
+  // Override renderDailyRing to show full Today checklist (workout + ALL meals), #9 Busy Mode, and #3 Confetti at 100%
   const _origRenderDailyRing = renderDailyRing;
   renderDailyRing = function(plan, activeDietPlan, activeWorkoutPlan) {
     _origRenderDailyRing(plan, activeDietPlan);
+    const todayLog = getUserDailyLog(getTodayIso());
+    const busyOn = !!todayLog.busyMode;
+    const busyBtn = document.getElementById('busyModeBtn');
+    if (busyBtn) {
+      busyBtn.className = busyOn
+        ? 'px-2.5 py-1 rounded-full text-[11px] font-bold border transition active:scale-95 bg-amber-500 border-amber-500 text-white shadow-sm'
+        : 'px-2.5 py-1 rounded-full text-[11px] font-bold border transition active:scale-95 bg-slate-50 border-slate-200 text-slate-600';
+      busyBtn.textContent = busyOn ? '✓ Đang bật chế độ 15p nhẹ' : '😌 Hôm nay bận/mệt (15p nhẹ)';
+    }
+
     const box = document.getElementById('todaySmartActions');
     if (!box) return;
-    let html = '';
+    let outHtml = '';
     if (activeWorkoutPlan && Array.isArray(activeWorkoutPlan.schedule)) {
       let wIdx = activeWorkoutPlan.schedule.findIndex(item => isScheduleItemToday(item.day));
       if (wIdx < 0) wIdx = 0;
       const wItem = activeWorkoutPlan.schedule[wIdx];
       const wDone = isDayWorkoutDone(activeWorkoutPlan.id, wIdx);
       const wSwap = getSwap('workout', activeWorkoutPlan.id + '_' + wIdx);
-      html += `
-        <button type="button" data-check-workout="${activeWorkoutPlan.id}|${wIdx}" class="text-left rounded-xl border p-2.5 flex items-start gap-2 transition active:scale-[0.99] ${wDone ? 'bg-brand-50/70 border-brand-300' : 'bg-slate-50 border-slate-200 hover:border-brand-300'}">
+      const taskText = busyOn
+        ? 'Chế độ nhẹ 15p: Đi bộ thả lỏng 10 phút + giãn cơ cổ vai gáy/hông 5 phút'
+        : (wSwap ? wSwap.summary : wItem.task);
+      outHtml += `
+        <button type="button" data-check-workout="${activeWorkoutPlan.id}|${wIdx}" class="w-full text-left rounded-xl border p-2.5 flex items-start gap-2.5 transition active:scale-[0.99] ${wDone ? 'bg-brand-50/70 border-brand-300' : (busyOn ? 'bg-amber-50/70 border-amber-300' : 'bg-slate-50 border-slate-200 hover:border-brand-300')}">
           <span class="mt-0.5 w-5 h-5 rounded-md border-2 shrink-0 flex items-center justify-center text-[11px] font-bold ${wDone ? 'bg-brand-700 border-brand-700 text-white' : 'bg-white border-slate-300 text-transparent'}">✓</span>
           <span class="min-w-0">
-            <span class="block text-[10px] font-bold uppercase text-brand-700">Tập hôm nay (${wItem.day})</span>
-            <span class="block text-slate-700 truncate ${wDone ? 'line-through opacity-70' : ''}">${wSwap ? wSwap.summary : wItem.task}</span>
+            <span class="block text-[10px] font-bold uppercase ${busyOn ? 'text-amber-700' : 'text-brand-700'}">Bài tập hôm nay (${wItem.day})${busyOn ? ' · Phiên bản nhẹ 15p' : ''}</span>
+            <span class="block text-slate-700 leading-snug ${wDone ? 'line-through opacity-70' : ''}">${taskText}</span>
           </span>
         </button>`;
     }
     if (activeDietPlan && Array.isArray(activeDietPlan.meals)) {
-      const mIdx = getNextMealIndexByHour(activeDietPlan.meals.length);
-      const mText = activeDietPlan.meals[mIdx];
-      const mDone = isMealDone(activeDietPlan.id, mIdx);
-      const mSwap = getSwap('diet', activeDietPlan.id + '_' + mIdx);
-      html += `
-        <button type="button" data-check-meal="${activeDietPlan.id}|${mIdx}" class="text-left rounded-xl border p-2.5 flex items-start gap-2 transition active:scale-[0.99] ${mDone ? 'bg-emerald-50/70 border-emerald-300' : 'bg-slate-50 border-slate-200 hover:border-emerald-300'}">
-          <span class="mt-0.5 w-5 h-5 rounded-md border-2 shrink-0 flex items-center justify-center text-[11px] font-bold ${mDone ? 'bg-emerald-700 border-emerald-700 text-white' : 'bg-white border-slate-300 text-transparent'}">✓</span>
-          <span class="min-w-0">
-            <span class="block text-[10px] font-bold uppercase text-emerald-700">Bữa tiếp theo</span>
-            <span class="block text-slate-700 truncate ${mDone ? 'line-through opacity-70' : ''}">${mSwap ? mSwap.summary : mText}</span>
-          </span>
-        </button>`;
+      const mealItems = activeDietPlan.meals
+        .map((mText, mIdx) => ({ mText, mIdx }))
+        .filter(item => !/^Bữa tiệc\s*\(/i.test(item.mText));
+      outHtml += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">` + mealItems.map(({ mText, mIdx }) => {
+        const mDone = isMealDone(activeDietPlan.id, mIdx);
+        const mSwap = getSwap('diet', activeDietPlan.id + '_' + mIdx);
+        const label = mSwap ? mSwap.summary : mText;
+        const shortTitle = label.split(':')[0] || `Bữa ${mIdx + 1}`;
+        return `
+          <button type="button" data-check-meal="${activeDietPlan.id}|${mIdx}" class="text-left rounded-xl border p-2 flex items-start gap-2 transition active:scale-[0.99] ${mDone ? 'bg-emerald-50/80 border-emerald-300' : 'bg-slate-50 border-slate-200 hover:border-emerald-300'}">
+            <span class="mt-0.5 w-5 h-5 rounded-md border-2 shrink-0 flex items-center justify-center text-[11px] font-bold ${mDone ? 'bg-emerald-700 border-emerald-700 text-white' : 'bg-white border-slate-300 text-transparent'}">✓</span>
+            <span class="min-w-0">
+              <span class="block text-[10px] font-bold text-emerald-700 truncate">${shortTitle}</span>
+              <span class="block text-[11px] text-slate-600 line-clamp-1 ${mDone ? 'line-through opacity-70' : ''}">${label.includes(':') ? label.split(':').slice(1).join(':').trim() : label}</span>
+            </span>
+          </button>`;
+      }).join('') + `</div>`;
     }
-    box.innerHTML = html;
+    box.innerHTML = outHtml;
+
+    const pctEl = document.getElementById('dailyRingPct');
+    if (pctEl && pctEl.textContent === '100%') {
+      const key = 'fitscan_confetti_' + getTodayIso() + '_' + getActiveUser().id;
+      if (!window[key]) {
+        window[key] = true;
+        launchConfetti();
+        showToast('Xuất sắc! Bạn đã hoàn thành 100% mục tiêu hôm nay 🎉', 'success');
+      }
+    }
   };
+
+  // Wire #9 Busy Mode toggle
+  document.getElementById('busyModeBtn').addEventListener('click', () => {
+    const log = getUserDailyLog(getTodayIso());
+    log.busyMode = !log.busyMode;
+    saveState();
+    renderAll();
+    showToast(log.busyMode ? 'Đã chuyển buổi tập hôm nay sang 15p nhẹ nhàng!' : 'Đã quay lại lịch tập chuẩn hôm nay.', 'success');
+  });
+
+  // Wire #11 Quick Action FAB (+)
+  const fabBtn = document.getElementById('quickFabBtn');
+  const fabMenu = document.getElementById('quickFabMenu');
+  if (fabBtn && fabMenu) {
+    fabBtn.addEventListener('click', () => {
+      fabMenu.classList.toggle('hidden');
+      fabBtn.textContent = fabMenu.classList.contains('hidden') ? '+' : '×';
+    });
+    fabMenu.querySelectorAll('[data-fab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const act = btn.getAttribute('data-fab');
+        fabMenu.classList.add('hidden');
+        fabBtn.textContent = '+';
+        if (act === 'weight') {
+          switchTab('scan');
+          setTimeout(() => {
+            const inp = document.getElementById('quickWeightInput');
+            if (inp) { inp.focus(); inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+          }, 120);
+        } else if (act === 'water') {
+          document.getElementById('waterPlusOneBtn').click();
+        } else if (act === 'party') {
+          switchTab('diet');
+          setTimeout(() => {
+            const card = document.getElementById('partyCalorieCard');
+            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 120);
+        }
+      });
+    });
+  }
+
+  // Wire #19 Export Progress Card (PNG via Canvas)
+  document.getElementById('exportProgressCardBtn').addEventListener('click', () => {
+    const sorted = getSortedRecords();
+    if (sorted.length === 0) return;
+    const first = sorted[0];
+    const latest = sorted[sorted.length - 1];
+    const u = getActiveUser();
+    const plan = computePlan(latest);
+    const diffKg = (Number(latest.weight) - Number(first.weight)).toFixed(2);
+    const diffFat = (latest.fatPct != null && first.fatPct != null) ? (Number(latest.fatPct) - Number(first.fatPct)).toFixed(1) : null;
+    const streak = computeStreak();
+
+    const c = document.createElement('canvas');
+    c.width = 1080;
+    c.height = 1350;
+    const ctx = c.getContext('2d');
+
+    const grad = ctx.createLinearGradient(0, 0, 1080, 1350);
+    if (u.gender === 'female') {
+      grad.addColorStop(0, '#831843'); grad.addColorStop(0.55, '#be185d'); grad.addColorStop(1, '#0f766e');
+    } else {
+      grad.addColorStop(0, '#0f172a'); grad.addColorStop(0.55, '#0369a1'); grad.addColorStop(1, '#0f766e');
+    }
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1080, 1350);
+
+    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+    ctx.beginPath(); ctx.arc(920, 160, 240, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(140, 1220, 260, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 46px system-ui, sans-serif';
+    ctx.fillText('FitScan VN · Thẻ tiến độ', 80, 130);
+
+    ctx.fillStyle = 'rgba(255,255,255,0.82)';
+    ctx.font = '600 32px system-ui, sans-serif';
+    ctx.fillText(`Hồ sơ: ${u.name}  •  Cập nhật ${formatDateVN(latest.date)}`, 80, 185);
+
+    const drawBox = (x, y, w, h, title, big, sub) => {
+      ctx.fillStyle = 'rgba(255,255,255,0.13)';
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x, y, w, h, 36);
+      else ctx.rect(x, y, w, h);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.78)';
+      ctx.font = '600 28px system-ui, sans-serif';
+      ctx.fillText(title, x + 40, y + 65);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 78px system-ui, sans-serif';
+      ctx.fillText(big, x + 40, y + 165);
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.font = '500 26px system-ui, sans-serif';
+      ctx.fillText(sub, x + 40, y + 220);
+    };
+
+    drawBox(80, 260, 920, 260, 'CÂN NẶNG HIỆN TẠI', `${latest.weight} kg`, `Từ ${formatDateVN(first.date)}: ${first.weight} kg  (${Number(diffKg) > 0 ? '+' : ''}${diffKg} kg)`);
+    drawBox(80, 560, 440, 260, 'MỤC TIÊU LÝ TƯỞNG', `${plan.idealWeight} kg`, `Còn ${plan.kgToLose} kg để cán mốc`);
+    drawBox(560, 560, 440, 260, 'CHUỖI KỶ LUẬT', `${streak} ngày`, 'Tick đều tập & ăn uống');
+    drawBox(80, 860, 440, 260, 'TỶ LỆ MỠ', latest.fatPct != null ? `${latest.fatPct}%` : '—', diffFat !== null ? `Thay đổi: ${Number(diffFat) > 0 ? '+' : ''}${diffFat}%` : 'Đo định kỳ để theo dõi');
+    drawBox(560, 860, 440, 260, 'MỠ NỘI TẠNG', latest.visceral != null ? `${latest.visceral}` : '—', `BMR ~${latest.bmr || plan.bmr} kcal/ngày`);
+
+    ctx.fillStyle = 'rgba(255,255,255,0.72)';
+    ctx.font = '500 26px system-ui, sans-serif';
+    ctx.fillText('Kiên trì mỗi ngày một chút — cơ thể sẽ trả lời xứng đáng!', 80, 1245);
+
+    const dataUrl = c.toDataURL('image/png');
+    const modal = document.getElementById('progressCardModal');
+    const imgEl = document.getElementById('progressCardImg');
+    const dlLink = document.getElementById('downloadProgressCardLink');
+    if (imgEl) imgEl.src = dataUrl;
+    if (dlLink) {
+      dlLink.href = dataUrl;
+      dlLink.download = `FitScan-${u.name}-${latest.date}.png`;
+    }
+    if (modal) modal.classList.remove('hidden');
+  });
+
+  document.getElementById('closeProgressCardModal').addEventListener('click', () => {
+    document.getElementById('progressCardModal').classList.add('hidden');
+  });
 
   // Upgrade #4: 1-tap +250ml / -1 water buttons right inside Daily Ring card
   document.getElementById('waterPlusOneBtn').addEventListener('click', () => {
