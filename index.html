@@ -149,6 +149,34 @@
     #dailyRingCircle { stroke: var(--accent-main); }
     #quickFabBtn { background-color: var(--accent-main); }
 
+    /* Dark mode polish for Plateau, Progress Modal, OCR Preview & Range Bars */
+    html.dark #plateauCard {
+      background: rgba(120, 53, 15, 0.25) !important;
+      border-color: rgba(217, 119, 6, 0.5) !important;
+      color: #fde68a !important;
+    }
+    html.dark #progressCardModal > div {
+      background: #0f172a !important;
+      border: 1px solid #334155;
+      color: #f1f5f9;
+    }
+    html.dark #progressCardModal h3 { color: #f8fafc !important; }
+    html.dark #closeProgressCardModal { background: #1e293b !important; color: #e2e8f0 !important; }
+    html.dark #ocrParsedPreview {
+      background: rgba(6, 78, 59, 0.25) !important;
+      border-color: rgba(16, 185, 129, 0.4) !important;
+    }
+    html.dark #ocrParsedSummary { color: #a7f3d0 !important; }
+    html.dark #ocrParsedPills > span {
+      background: #0f172a !important;
+      border-color: #1e293b !important;
+      color: #e2e8f0 !important;
+    }
+    html.dark #dailyMotivationBox {
+      background: linear-gradient(135deg, rgba(15, 118, 110, 0.18), rgba(3, 105, 161, 0.14)) !important;
+      border-color: rgba(45, 212, 191, 0.25) !important;
+    }
+
     /* #3 Subtle Confetti Celebration */
     .confetti-piece {
       position: fixed;
@@ -497,6 +525,15 @@
           <span class="text-[10px] font-semibold text-slate-500">7 ngày gần nhất</span>
         </div>
         <div id="weekCompareGrid" class="grid grid-cols-3 gap-2 text-xs"></div>
+      </div>
+
+      <!-- Daily Motivation & Next Mini-Milestone -->
+      <div id="dailyMotivationBox" class="rounded-2xl border border-teal-200/80 bg-gradient-to-r from-teal-50/90 via-white to-sky-50/90 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="min-w-0 flex-1">
+          <p id="dailyMotivationQuote" class="font-semibold text-slate-800 leading-snug"></p>
+          <p id="dailyMilestoneText" class="text-[11px] text-teal-700 font-bold mt-0.5"></p>
+        </div>
+        <span id="dailyMotivationBadge" class="shrink-0 px-2.5 py-1 rounded-full bg-white/90 border border-teal-200 text-[11px] font-bold text-teal-800 shadow-sm">💪 Cố lên nhé!</span>
       </div>
 
       <!-- Upgrade #1 & #4: Daily Checklist Ring + 1-Tap Water Controls -->
@@ -2349,8 +2386,16 @@
       });
     });
 
-    // Upgrade #1 & #2: Render hero progress bar, 2-scan compare, daily ring/streak & party calorie redistributor
+    // Upgrade #1 & #2: Apply theme, daily motivation, progress bar, compare, range bars, plateau, ETA, week compare, ring & party planner
+    applyUserAccentTheme();
+    renderDailyMotivation(rec, plan);
     renderProgressAndCompare(rec, prev, plan);
+    renderRangeBars(rec);
+    const _sortedForWidgets = getSortedRecords();
+    renderPlateauAlert(_sortedForWidgets);
+    renderGoalEtaDate(_sortedForWidgets, plan);
+    renderWeekComparison(_sortedForWidgets, plan);
+    renderWaterPaceHint(plan);
     renderDailyRing(plan, activeD, activeW);
     renderPartyCalorieCard(plan);
 
@@ -4539,17 +4584,47 @@ LBM (kg):`;
       </div>`;
     }).join('');
 
-    renderRangeBars(rec);
-    renderPlateauAlert(sorted);
-    renderGoalEtaDate(sorted, plan);
-    renderWeekComparison(sorted, plan);
-    renderWaterPaceHint(plan);
-    applyUserAccentTheme();
+    // Secondary widgets are rendered unconditionally inside renderAll()
   }
 
   function applyUserAccentTheme() {
     const u = getActiveUser();
     document.documentElement.setAttribute('data-user-theme', u.gender === 'female' ? 'female' : 'male');
+  }
+
+  const MOTIVATION_QUOTES = [
+    'Không cần hoàn hảo mỗi ngày — chỉ cần đều đặn hơn hôm qua một chút.',
+    'Mỗi buổi đi bộ và mỗi ly nước đủ hôm nay là một phiếu bầu cho phiên bản khỏe hơn của bạn.',
+    'Giảm mỡ là hành trình đường dài: cơ thể sẽ thay đổi rõ rệt sau 3–4 tuần kiên trì.',
+    'Nếu hôm nay lỡ ăn nhiều một chút, đừng bỏ cuộc — quay lại đúng nhịp ở bữa tiếp theo là thắng!',
+    'Ngủ đủ giấc và uống đủ nước giúp đốt mỡ tốt hơn bạn nghĩ rất nhiều.',
+    'Mỗi lần bạn tick ✓ hoàn thành một bữa đúng chuẩn, bạn đang giữ lời hứa với chính mình.',
+    'Cân nặng có thể dao động nhẹ do nước từng ngày — hãy nhìn xu hướng tuần và tháng.'
+  ];
+
+  function renderDailyMotivation(rec, plan) {
+    const qEl = document.getElementById('dailyMotivationQuote');
+    const mEl = document.getElementById('dailyMilestoneText');
+    const bEl = document.getElementById('dailyMotivationBadge');
+    if (!qEl || !mEl || !bEl) return;
+    const u = getActiveUser();
+    const dayOfYear = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
+    qEl.textContent = MOTIVATION_QUOTES[dayOfYear % MOTIVATION_QUOTES.length];
+
+    const w = Number(rec.weight) || 0;
+    const nextFloor = Math.floor(w);
+    const toNextFloor = (w - nextFloor).toFixed(2);
+    if (plan.kgToLose <= 0) {
+      mEl.textContent = `Tuyệt vời ${u.name}! Bạn đã đạt mốc cân lý tưởng (~${plan.idealWeight} kg) — giờ tập trung giữ cơ & sống khỏe.`;
+      bEl.textContent = '🏆 Đạt mốc!';
+    } else if (w > nextFloor && (w - nextFloor) >= 0.05) {
+      mEl.textContent = `Mốc nhỏ gần nhất: chỉ còn ${toNextFloor} kg nữa để chạm dưới mức ${nextFloor} kg!`;
+      const st = computeStreak();
+      bEl.textContent = st >= 3 ? `🔥 Chuỗi ${st} ngày` : `💪 Cố lên ${u.name}!`;
+    } else {
+      mEl.textContent = `Mốc tiếp theo: giảm nhẹ ${(w - (nextFloor - 1)).toFixed(2)} kg hướng tới ${nextFloor - 1} kg.`;
+      bEl.textContent = `💪 Cố lên ${u.name}!`;
+    }
   }
 
   function launchConfetti() {
@@ -5036,6 +5111,19 @@ LBM (kg):`;
 
   document.getElementById('closeProgressCardModal').addEventListener('click', () => {
     document.getElementById('progressCardModal').classList.add('hidden');
+  });
+  document.getElementById('progressCardModal').addEventListener('click', e => {
+    if (e.target.id === 'progressCardModal') {
+      document.getElementById('progressCardModal').classList.add('hidden');
+    }
+  });
+  document.addEventListener('click', e => {
+    if (fabBtn && fabMenu && !fabMenu.classList.contains('hidden')) {
+      if (!e.target.closest || !e.target.closest('#quickFabWrap')) {
+        fabMenu.classList.add('hidden');
+        fabBtn.textContent = '+';
+      }
+    }
   });
 
   // Upgrade #4: 1-tap +250ml / -1 water buttons right inside Daily Ring card
